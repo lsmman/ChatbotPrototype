@@ -472,22 +472,24 @@ CSS = """
   font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif !important;
 }
 
-/* 사이드바 */
-.sidebar {
-  background: #FFFFFF !important;
+/* 메인 컨테이너 */
+.main-container {
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+  background: white !important;
   border-radius: 24px !important;
-  padding: 28px !important;
+  padding: 32px !important;
   box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
 }
 
-/* 사이드바 로고 */
-.sidebar-logo {
-  margin-bottom: 24px !important;
+/* 헤더 로고 */
+.header-logo {
+  margin-bottom: 20px !important;
 }
 
-.sidebar-logo img {
+.header-logo img {
   width: 100% !important;
-  max-width: 280px !important;
+  max-width: 400px !important;
   height: auto !important;
   object-fit: contain !important;
   display: block !important;
@@ -511,36 +513,57 @@ button.new-chat-btn:hover {
   background: #1a1a1a !important;
 }
 
-/* 학습하기 버튼들 */
-button.learn-btn {
+/* 학습하기 버튼 행 */
+.learn-btn-row {
+  margin-bottom: 16px !important;
   background: white !important;
   border: 2px solid #e5e7eb !important;
   border-radius: 16px !important;
-  padding: 14px 16px !important;
-  margin-bottom: 12px !important;
+  padding: 12px 16px !important;
+}
+
+/* 학습하기 버튼 텍스트 */
+button.learn-btn-text {
+  background: transparent !important;
+  border: none !important;
+  padding: 8px !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   text-align: left !important;
-  width: 100% !important;
   color: #1F2937 !important;
 }
 
-button.learn-btn:hover {
-  border-color: #EF4444 !important;
-  background: #FEF2F2 !important;
+button.learn-btn-text:hover {
+  background: transparent !important;
+  color: #EF4444 !important;
+}
+
+/* X 닫기 버튼 */
+button.close-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #9CA3AF !important;
+  font-size: 18px !important;
+  padding: 4px 8px !important;
+  min-width: 32px !important;
+}
+
+button.close-btn:hover {
+  color: #1F2937 !important;
+  background: #F3F4F6 !important;
 }
 
 /* 북마크 버튼 (우측 상단) */
-button.bookmark-btn {
+button.bookmark-btn-top {
   background: #000000 !important;
   color: white !important;
-  border-radius: 12px !important;
-  padding: 12px 16px !important;
-  font-size: 20px !important;
-  min-width: 48px !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  font-size: 16px !important;
+  min-width: 40px !important;
 }
 
-button.bookmark-btn:hover {
+button.bookmark-btn-top:hover {
   background: #1a1a1a !important;
 }
 
@@ -629,11 +652,11 @@ def auto_load_default_file():
     import os
     if os.path.exists(DEFAULT_EXCEL_PATH):
         try:
-            msg, sidebar_vis, main_vis = load_excel_file(DEFAULT_EXCEL_PATH)
-            return msg, sidebar_vis, main_vis, gr.update(visible=False)
+            msg, _, main_vis = load_excel_file(DEFAULT_EXCEL_PATH)
+            return msg, main_vis, gr.update(visible=False)
         except:
-            return "기본 파일 로드 실패. 엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=False), gr.update(visible=True)
-    return "엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=False), gr.update(visible=True)
+            return "기본 파일 로드 실패. 엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=True)
+    return "엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=True)
 
 # ===== 10) Gradio UI 구성 =====
 theme = gr.themes.Soft(primary_hue="red", neutral_hue="slate")
@@ -653,125 +676,135 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
             )
             upload_status = gr.Markdown("엑셀 파일을 업로드하면 용어 데이터베이스가 자동으로 구축됩니다.")
     
-    # 메인 레이아웃 (사이드바 + 메인 영역)
+    # 메인 레이아웃 (1열 구조)
     main_ui = gr.Column(visible=False)
-    sidebar_ui = gr.Column(visible=False)
     
-    with gr.Row():
-        # 좌측 사이드바
-        with sidebar_ui:
-            with gr.Column(scale=2, min_width=350, elem_classes="sidebar"):
-                # ① COSWORD 로고
-                gr.Image(
-                    "cosword_logo.png",
-                    show_label=False,
-                    show_download_button=False,
-                    container=False,
-                    elem_classes="sidebar-logo"
-                )
-                
-                # ② New Chat 버튼
-                new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
-                
-                # ③ 직무분야별 학습
-                category_nav_btn = gr.Button(
-                    "직무분야별 실무용어 학습하기",
-                    elem_classes="learn-btn"
-                )
-                
-                # ④ 알파벳·가나다순 학습
-                alphabet_nav_btn = gr.Button(
-                    "알파벳·가나다순 실무용어 학습하기",
-                    elem_classes="learn-btn"
-                )
-        
-        # 우측 메인 영역
-        with main_ui:
-            with gr.Column(scale=5, elem_classes="main-area"):
-                # ⑥ 상단 북마크 버튼
-                with gr.Row():
-                    gr.Markdown("")
+    with main_ui:
+        with gr.Column(elem_classes="main-container"):
+            # 상단 영역
+            with gr.Row():
+                with gr.Column(scale=1):
+                    gr.Markdown("")  # 좌측 여백
+                with gr.Column(scale=8):
+                    # ① COSWORD 로고 (중앙)
+                    gr.Image(
+                        "cosword_logo.png",
+                        show_label=False,
+                        show_download_button=False,
+                        container=False,
+                        elem_classes="header-logo"
+                    )
+                with gr.Column(scale=1):
+                    # 우측 상단 북마크 버튼
                     fav_view_btn = gr.Button(
                         "⭐",
-                        elem_classes="bookmark-btn",
-                        scale=0
+                        elem_classes="bookmark-btn-top",
+                        size="sm"
                     )
-                
-                # 챗봇 영역
-                chatbot = gr.Chatbot(
-                    label=None,
-                    height=400,
-                    show_copy_button=True,
-                    type="messages",
-                    show_label=False
+            
+            # ② New Chat 버튼 (전체 너비)
+            new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
+            
+            # ③ 직무분야별 학습
+            with gr.Row(elem_classes="learn-btn-row"):
+                with gr.Column(scale=1, min_width=50):
+                    gr.HTML('<div style="width: 40px; height: 40px; background: #EF4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;">🔍</div>')
+                with gr.Column(scale=9):
+                    category_nav_btn = gr.Button(
+                        "직무분야별 실무용어 학습하기",
+                        elem_classes="learn-btn-text"
+                    )
+                with gr.Column(scale=1, min_width=50):
+                    category_close = gr.Button("✕", elem_classes="close-btn", size="sm")
+            
+            # ④ 알파벳·가나다순 학습
+            with gr.Row(elem_classes="learn-btn-row"):
+                with gr.Column(scale=1, min_width=50):
+                    gr.HTML('<div style="width: 40px; height: 40px; background: #EF4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;">📝</div>')
+                with gr.Column(scale=9):
+                    alphabet_nav_btn = gr.Button(
+                        "알파벳·가나다순 실무용어 학습하기",
+                        elem_classes="learn-btn-text"
+                    )
+                with gr.Column(scale=1, min_width=50):
+                    alphabet_close = gr.Button("✕", elem_classes="close-btn", size="sm")
+            
+            # 챗봇 영역
+            chatbot = gr.Chatbot(
+                label=None,
+                height=400,
+                show_copy_button=True,
+                type="messages",
+                show_label=False,
+                elem_classes="chatbot"
+            )
+            
+            # ⑤ 입력창 "COSWORD에게 물어보기"
+            with gr.Row():
+                user_input = gr.Textbox(
+                    placeholder="COSWORD에게 물어보기",
+                    show_label=False,
+                    container=False,
+                    elem_classes="chat-input",
+                    scale=10
                 )
-                
-                # ⑤ 입력창 "COSWORD에게 물어보기"
+                send_btn = gr.Button("💬", scale=0, variant="primary")
+            
+            # 피드백 버튼들 (답변 아래 표시)
+            with gr.Row(visible=False) as feedback_row:
+                like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
+                dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
+                supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
+                star_toggle_btn = gr.Button("⭐ 나의 용어 저장", size="sm", scale=1)
+            
+            # 피드백 상태 메시지
+            feedback_status = gr.Markdown("")
+            
+            # 직무분야별 버튼 그리드 (3x3)
+            with gr.Column(visible=False) as category_grid:
+                gr.Markdown("### 직무분야별 실무용어")
                 with gr.Row():
-                    user_input = gr.Textbox(
-                        placeholder="COSWORD에게 물어보기",
-                        show_label=False,
-                        container=False,
-                        elem_classes="chat-input",
-                        scale=10
-                    )
-                    send_btn = gr.Button("💬", scale=0, variant="primary")
-                
-                # 피드백 버튼들 (답변 아래 표시)
-                with gr.Row(visible=False) as feedback_row:
-                    like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
-                    dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
-                    supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
-                    star_toggle_btn = gr.Button("⭐ 나의 용어 저장", size="sm", scale=1)
-                
-                # 피드백 상태 메시지
-                feedback_status = gr.Markdown("")
-                
-                # 직무분야별 버튼 그리드 (3x3)
-                with gr.Column(visible=False) as category_grid:
-                    gr.Markdown("### 직무분야별 실무용어")
-                    with gr.Row():
-                        cat_btn_1 = gr.Button("R&I", scale=1)
-                        cat_btn_2 = gr.Button("생산", scale=1)
-                        cat_btn_3 = gr.Button("품질", scale=1)
-                    with gr.Row():
-                        cat_btn_4 = gr.Button("구매/수출/수입", scale=1)
-                        cat_btn_5 = gr.Button("영업/마케팅/트렌드", scale=1)
-                        cat_btn_6 = gr.Button("디자인", scale=1)
-                    with gr.Row():
-                        cat_btn_7 = gr.Button("IT", scale=1)
-                        cat_btn_8 = gr.Button("경영관리", scale=1)
-                        cat_btn_9 = gr.Button("HR", scale=1)
-                
-                # 알파벳·가나다순 버튼 그리드 (3x3)
-                with gr.Column(visible=False) as alphabet_grid:
-                    gr.Markdown("### 알파벳·가나다순 정렬")
-                    with gr.Row():
-                        alpha_btn_1 = gr.Button("1-9", scale=1)
-                        alpha_btn_2 = gr.Button("A-Z", scale=1)
-                        alpha_btn_3 = gr.Button("ㄱ-ㄴ", scale=1)
-                    with gr.Row():
-                        alpha_btn_4 = gr.Button("ㄷ-ㄹ", scale=1)
-                        alpha_btn_5 = gr.Button("ㅁ-ㅂ", scale=1)
-                        alpha_btn_6 = gr.Button("ㅅ-ㅇ", scale=1)
-                    with gr.Row():
-                        alpha_btn_7 = gr.Button("ㅈ-ㅊ", scale=1)
-                        alpha_btn_8 = gr.Button("ㅋ-ㅌ", scale=1)
-                        alpha_btn_9 = gr.Button("ㅍ-ㅎ", scale=1)
+                    cat_btn_1 = gr.Button("R&I", scale=1)
+                    cat_btn_2 = gr.Button("생산", scale=1)
+                    cat_btn_3 = gr.Button("품질", scale=1)
+                with gr.Row():
+                    cat_btn_4 = gr.Button("구매/수출/수입", scale=1)
+                    cat_btn_5 = gr.Button("영업/마케팅/트렌드", scale=1)
+                    cat_btn_6 = gr.Button("디자인", scale=1)
+                with gr.Row():
+                    cat_btn_7 = gr.Button("IT", scale=1)
+                    cat_btn_8 = gr.Button("경영관리", scale=1)
+                    cat_btn_9 = gr.Button("HR", scale=1)
+            
+            # 알파벳·가나다순 버튼 그리드 (3x3)
+            with gr.Column(visible=False) as alphabet_grid:
+                gr.Markdown("### 알파벳·가나다순 정렬")
+                with gr.Row():
+                    alpha_btn_1 = gr.Button("1-9", scale=1)
+                    alpha_btn_2 = gr.Button("A-Z", scale=1)
+                    alpha_btn_3 = gr.Button("ㄱ-ㄴ", scale=1)
+                with gr.Row():
+                    alpha_btn_4 = gr.Button("ㄷ-ㄹ", scale=1)
+                    alpha_btn_5 = gr.Button("ㅁ-ㅂ", scale=1)
+                    alpha_btn_6 = gr.Button("ㅅ-ㅇ", scale=1)
+                with gr.Row():
+                    alpha_btn_7 = gr.Button("ㅈ-ㅊ", scale=1)
+                    alpha_btn_8 = gr.Button("ㅋ-ㅌ", scale=1)
+                    alpha_btn_9 = gr.Button("ㅍ-ㅎ", scale=1)
     
     # ===== 이벤트 바인딩 =====
     
     # 앱 로드 시 기본 파일 자동 로드
     demo.load(
         fn=auto_load_default_file,
-        outputs=[upload_status, sidebar_ui, main_ui, upload_section]
+        outputs=[upload_status, main_ui, upload_section]
     )
     
     # 파일 업로드
     file_upload.change(
-        fn=lambda f: (*load_excel_file(f), gr.update(visible=False)),
+        fn=lambda f: (load_excel_file(f)[0], load_excel_file(f)[2], gr.update(visible=False)),
         inputs=[file_upload],
-        outputs=[upload_status, sidebar_ui, main_ui, upload_section]
+        outputs=[upload_status, main_ui, upload_section]
     )
     
     # 검색
