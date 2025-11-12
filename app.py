@@ -772,17 +772,6 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
             # ② New Chat 버튼 (전체 너비)
             new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
             
-            # 용어 검색창
-            with gr.Row():
-                search_input = gr.Textbox(
-                    placeholder="🔍 용어 검색",
-                    show_label=False,
-                    container=False,
-                    elem_classes="search-input",
-                    scale=10
-                )
-                search_btn = gr.Button("검색", scale=1, elem_classes="search-small-btn")
-            
             # ③ 직무분야별 학습 (이미지 버튼)
             category_nav_btn = gr.Button(
                 "직무분야별 실무용어 학습하기",
@@ -882,19 +871,6 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         fn=lambda f: (load_excel_file(f)[0], load_excel_file(f)[2], gr.update(visible=False)),
         inputs=[file_upload],
         outputs=[upload_status, main_ui, upload_section]
-    )
-    
-    # 상단 검색창
-    search_btn.click(
-        fn=search_and_add_to_chat,
-        inputs=[search_input, chatbot, favorites_state],
-        outputs=[chatbot, search_input, feedback_row, current_term_state, star_toggle_btn]
-    )
-    
-    search_input.submit(
-        fn=search_and_add_to_chat,
-        inputs=[search_input, chatbot, favorites_state],
-        outputs=[chatbot, search_input, feedback_row, current_term_state, star_toggle_btn]
     )
     
     # 검색
