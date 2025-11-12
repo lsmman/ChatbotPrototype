@@ -10,6 +10,7 @@ import difflib
 import unicodedata
 import pandas as pd
 import gradio as gr
+from jamo import h2j, j2hcj
 
 # ===== 전역 변수 =====
 term_index = {}
@@ -31,6 +32,63 @@ def normalize_search_key(s: str) -> str:
     s = unicodedata.normalize("NFKC", str(s)).strip().lower()
     s = re.sub(r"[\s\-_/.'`'""™®·•]+", "", s)
     return s
+
+def hangul_to_english(text: str) -> str:
+    """
+    한글을 영어 발음으로 변환 (로마자 표기법)
+    예: "코인" -> "coin", "에어" -> "air"
+    """
+    # 한글→자모 분해 후 영어 음소로 매핑
+    jamo_map = {
+        # 초성 (자음)
+        'ㄱ': 'g', 'ㄲ': 'kk', 'ㄴ': 'n', 'ㄷ': 'd', 'ㄸ': 'tt',
+        'ㄹ': 'r', 'ㅁ': 'm', 'ㅂ': 'b', 'ㅃ': 'pp',
+        'ㅅ': 's', 'ㅆ': 'ss', 'ㅇ': '', 'ㅈ': 'j', 'ㅉ': 'jj',
+        'ㅊ': 'ch', 'ㅋ': 'c', 'ㅌ': 't', 'ㅍ': 'p', 'ㅎ': 'h',
+        # 중성 (모음)
+        'ㅏ': 'a', 'ㅐ': 'ae', 'ㅑ': 'ya', 'ㅒ': 'yae',
+        'ㅓ': 'eo', 'ㅔ': 'e', 'ㅕ': 'yeo', 'ㅖ': 'ye',
+        'ㅗ': 'o', 'ㅘ': 'wa', 'ㅙ': 'wae', 'ㅚ': 'oe',
+        'ㅛ': 'yo', 'ㅜ': 'u', 'ㅝ': 'wo', 'ㅞ': 'we',
+        'ㅟ': 'wi', 'ㅠ': 'yu', 'ㅡ': 'eu', 'ㅢ': 'ui', 'ㅣ': 'i',
+        # 종성 (받침)
+        'ㄱ': 'k', 'ㄲ': 'k', 'ㄳ': 'ks', 'ㄴ': 'n', 'ㄵ': 'nj',
+        'ㄶ': 'nh', 'ㄷ': 't', 'ㄹ': 'l', 'ㄺ': 'lg', 'ㄻ': 'lm',
+        'ㄼ': 'lb', 'ㄽ': 'ls', 'ㄾ': 'lt', 'ㄿ': 'lp', 'ㅀ': 'lh',
+        'ㅁ': 'm', 'ㅂ': 'p', 'ㅄ': 'ps', 'ㅅ': 't', 'ㅆ': 't',
+        'ㅇ': 'ng', 'ㅈ': 't', 'ㅊ': 't', 'ㅋ': 'k', 'ㅌ': 't',
+        'ㅍ': 'p', 'ㅎ': 't'
+    }
+    
+    result = []
+    try:
+        # 한글을 자모로 분해
+        decomposed = j2hcj(h2j(text))
+        for char in decomposed:
+            if char in jamo_map:
+                result.append(jamo_map[char])
+            elif char.isalnum():
+                result.append(char.lower())
+    except:
+        # 변환 실패 시 원문 반환
+        return text.lower()
+    
+    romanized = ''.join(result)
+    
+    # 일반적인 철자 변형 처리 (k→c, eo→e 등)
+    replacements = [
+        ('koin', 'coin'),
+        ('kopi', 'copy'),
+        ('keiseu', 'case'),
+        ('kaeteu', 'cat'),
+        ('eo', 'e'),
+    ]
+    
+    for old, new in replacements:
+        if romanized == old:
+            return new
+    
+    return romanized
 
 def _add_entry(term, desc, cat=None):
     """용어사전 인덱스에 항목 추가"""
@@ -163,7 +221,7 @@ def load_excel_file(file_obj):
 
 # ===== 3) 검색 함수 =====
 def lookup_definition(query):
-    """용어 검색 - 정확 일치 우선, 유사 용어 제안"""
+    """용어 검색 - 정확 일치 우선, 한영 변환, 유사 용어 제안"""
     if not term_index:
         return "먼저 엑셀 파일을 업로드해주세요."
     
@@ -173,7 +231,7 @@ def lookup_definition(query):
     q = query.strip()
     q_key = normalize_search_key(q)
     
-    # 정확 일치
+    # 1단계: 정확 일치
     if q_key in term_index:
         entries = term_index[q_key]
         entry = entries[0]
@@ -182,9 +240,31 @@ def lookup_definition(query):
         cat_tag = f"\n\n#{entry['cat']} 실무용어" if entry['cat'] else ""
         return f"{entry['desc']}{cat_tag}"
     
-    # 근사치 후보 제안
+    # 2단계: 한글→영어 변환 시도
+    has_hangul = any('가' <= c <= '힣' for c in q)
+    romanized_key = None
+    
+    if has_hangul:
+        romanized = hangul_to_english(q)
+        romanized_key = normalize_search_key(romanized)
+        
+        if romanized_key in term_index:
+            entries = term_index[romanized_key]
+            entry = entries[0]
+            cat_tag = f"\n\n#{entry['cat']} 실무용어" if entry['cat'] else ""
+            return f"{entry['desc']}{cat_tag}"
+    
+    # 3단계: 근사치 후보 제안 (fuzzy search)
     all_keys = list(term_index.keys())
+    
+    # 원본 키로 fuzzy search
     candidates = difflib.get_close_matches(q_key, all_keys, n=5, cutoff=0.6)
+    
+    # 한글 입력인 경우 변환된 키로도 fuzzy search
+    if has_hangul and romanized_key:
+        romanized_candidates = difflib.get_close_matches(romanized_key, all_keys, n=5, cutoff=0.6)
+        # 중복 제거하면서 합치기
+        candidates = list(dict.fromkeys(candidates + romanized_candidates))[:5]
     
     if candidates:
         suggestions = [term_index[c][0]["term"] for c in candidates]
@@ -194,7 +274,7 @@ def lookup_definition(query):
             "\n".join([f"• {s}" for s in suggestions])
         )
     
-    # 부분 포함 검색
+    # 4단계: 부분 포함 검색
     partials = []
     for entries in term_index.values():
         for e in entries:
