@@ -560,9 +560,11 @@ button.bookmark-btn-top {
   background: #000000 !important;
   color: white !important;
   border-radius: 8px !important;
-  padding: 8px 12px !important;
-  font-size: 16px !important;
-  min-width: 40px !important;
+  padding: 10px 14px !important;
+  font-size: 18px !important;
+  min-width: 48px !important;
+  float: right !important;
+  margin-left: auto !important;
 }
 
 button.bookmark-btn-top:hover {
@@ -685,9 +687,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         with gr.Column(elem_classes="main-container"):
             # 상단 영역
             with gr.Row():
-                with gr.Column(scale=1):
-                    gr.Markdown("")  # 좌측 여백
-                with gr.Column(scale=8):
+                with gr.Column(scale=10):
                     # ① COSWORD 로고 (중앙)
                     gr.Image(
                         "cosword_logo.png",
@@ -696,12 +696,11 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                         container=False,
                         elem_classes="header-logo"
                     )
-                with gr.Column(scale=1):
+                with gr.Column(scale=1, min_width=60):
                     # 우측 상단 북마크 버튼
                     fav_view_btn = gr.Button(
                         "⭐",
-                        elem_classes="bookmark-btn-top",
-                        size="sm"
+                        elem_classes="bookmark-btn-top"
                     )
             
             # ② New Chat 버튼 (전체 너비)
