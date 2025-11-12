@@ -1106,6 +1106,21 @@ button[aria-label="copy"],
 ::-webkit-scrollbar-thumb:hover {
   background: #9CA3AF;
 }
+
+/* Hidden star controls */
+.hidden-components, #star-controls {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 """
 
 JAVASCRIPT = """
@@ -1124,6 +1139,7 @@ window.toggleStar = function(term, element) {
     if (!hiddenInput) {
         hiddenInput = document.querySelector('#hidden_star_term input');
     }
+    
     if (hiddenInput) {
         hiddenInput.value = term;
         hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1131,13 +1147,21 @@ window.toggleStar = function(term, element) {
         
         // Hidden button 클릭
         setTimeout(() => {
-            const hiddenButton = document.querySelector('#hidden_star_btn');
+            let hiddenButton = document.querySelector('#hidden_star_btn button');
+            if (!hiddenButton) {
+                hiddenButton = document.querySelector('#hidden_star_btn');
+            }
             if (hiddenButton) {
                 hiddenButton.click();
+            } else {
+                console.log('Hidden button not found');
             }
         }, 100);
     } else {
-        console.log('Hidden input not found');
+        console.log('Hidden input not found, searching...');
+        console.log('Textarea:', document.querySelector('#hidden_star_term textarea'));
+        console.log('Input:', document.querySelector('#hidden_star_term input'));
+        console.log('All #hidden_star_term:', document.querySelectorAll('[id*="hidden_star_term"]'));
     }
 }
 </script>
@@ -1301,8 +1325,22 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                 )
             
             # Hidden components for star toggle
-            hidden_star_term = gr.Textbox(visible=False, elem_id="hidden_star_term")
-            hidden_star_btn = gr.Button(visible=False, elem_id="hidden_star_btn")
+            with gr.Row(visible=True, elem_classes="hidden-components", elem_id="star-controls"):
+                hidden_star_term = gr.Textbox(
+                    value="",
+                    elem_id="hidden_star_term",
+                    container=False,
+                    show_label=False,
+                    scale=0,
+                    min_width=1
+                )
+                hidden_star_btn = gr.Button(
+                    "Toggle",
+                    elem_id="hidden_star_btn",
+                    size="sm",
+                    scale=0,
+                    min_width=1
+                )
     
     # ===== 이벤트 바인딩 =====
     
