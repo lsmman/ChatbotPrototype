@@ -507,10 +507,10 @@ def toggle_favorite(current_term, favorites):
     
     if current_term in favorites:
         favorites.remove(current_term)
-        return favorites, gr.update(value="⭐ 용어 저장하기"), f"'{current_term}' 저장 해제되었습니다."
+        return favorites, gr.update(value="⭐ 나의 용어 저장"), f"✅ '{current_term}' 저장이 해제되었습니다."
     else:
         favorites.append(current_term)
-        return favorites, gr.update(value="⭐ 저장 해제"), f"'{current_term}' 용어집에 저장되었습니다!"
+        return favorites, gr.update(value="✓ 저장됨"), f"✅ '{current_term}' 나만의 용어집에 저장되었습니다!"
 
 def show_favorites(favorites, chat_history):
     """즐겨찾기 목록 표시"""
