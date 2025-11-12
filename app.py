@@ -750,7 +750,7 @@ button[variant="primary"]:hover {
 .chatbot {
   border-radius: 16px !important;
   padding: 20px !important;
-  border: 1px solid #e5e7eb !important;
+  border: none !important;
 }
 
 /* 사용자 메시지 (연회색 말풍선, 검정 글자, 왼쪽 정렬, 수직 중앙) */
