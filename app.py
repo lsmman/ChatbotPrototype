@@ -674,38 +674,16 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                 new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
                 
                 # ③ 직무분야별 학습
-                with gr.Row():
-                    with gr.Column(scale=1, min_width=48):
-                        gr.Image(
-                            "search_icon.png",
-                            width=48,
-                            height=48,
-                            show_label=False,
-                            show_download_button=False,
-                            container=False
-                        )
-                    with gr.Column(scale=5):
-                        category_nav_btn = gr.Button(
-                            "직무분야별 실무용어 학습하기",
-                            elem_classes="learn-btn"
-                        )
+                category_nav_btn = gr.Button(
+                    "직무분야별 실무용어 학습하기",
+                    elem_classes="learn-btn"
+                )
                 
                 # ④ 알파벳·가나다순 학습
-                with gr.Row():
-                    with gr.Column(scale=1, min_width=48):
-                        gr.Image(
-                            "alphabet_icon.png",
-                            width=48,
-                            height=48,
-                            show_label=False,
-                            show_download_button=False,
-                            container=False
-                        )
-                    with gr.Column(scale=5):
-                        alphabet_nav_btn = gr.Button(
-                            "알파벳·가나다순 실무용어 학습하기",
-                            elem_classes="learn-btn"
-                        )
+                alphabet_nav_btn = gr.Button(
+                    "알파벳·가나다순 실무용어 학습하기",
+                    elem_classes="learn-btn"
+                )
         
         # 우측 메인 영역
         with main_ui:
