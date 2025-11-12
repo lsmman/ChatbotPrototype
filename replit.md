@@ -2,13 +2,36 @@
 
 ## Overview
 
-COSWORD is a Korean terminology learning chatbot that provides search and lookup functionality for business/technical terms. The application reads Excel files containing term definitions and provides an interactive interface for users to search and learn terminology through a Gradio-based web interface.
+COSWORD is a Korean terminology learning chatbot that provides search and lookup functionality for business/technical terms. The application uses Gradio for the web interface and PostgreSQL for storing user feedback. The app features dark/light mode theming, localStorage-based bookmarks, job category browsing, and an admin dashboard for managing feedback and uploading new terminology data.
 
 The system normalizes search queries to handle variations in spacing, capitalization, and special characters, making it resilient to different input formats. It supports multiple Excel sheets and categorizes terms for organized browsing.
 
+## Recent Changes (November 12, 2025)
+
+- **Admin Dashboard Integration**: Consolidated admin functionality into main app.py with modal-based UI
+  - Password-protected admin login (via ADMIN_PASSWORD environment variable)
+  - Feedback analytics and viewing
+  - Supplement management (user-suggested term improvements)
+  - Excel upload with duplicate detection and merging
+  - Fixed critical bug: DataFrame operations now preserve Korean column names (용어, 설명, 분류)
+
+- **UI/UX Improvements**:
+  - Modal-based admin interface (opens on button click, closes with backdrop)
+  - Dark mode by default (#000000 background), light mode toggle (🌙/☀️)
+  - localStorage-based bookmark system with star icons
+  - Category cards for job function browsing (9 categories)
+  - Alphabet navigation for Korean initial consonants (초성)
+
+- **Architecture**:
+  - Single-file consolidation: All logic in app.py (removed admin.py, shared_data.py)
+  - PostgreSQL integration for feedback storage
+  - GitHub integration for version control
+
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- Preferred communication style: Simple, everyday language
+- Design preferences: Red brand color (#EF4444), modal-based admin UI
+- Technical preferences: Gradio (not Streamlit), localStorage for client-side data
 
 ## System Architecture
 
