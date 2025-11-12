@@ -744,28 +744,28 @@ button.search-small-btn:hover {
 
 /* 입력창 컨테이너 (둥근 사각형) */
 .chat-input > div {
-  background: #FFB6C1 !important;
+  background: #FFFFFF !important;
   border-radius: 12px !important;
-  border: 2px solid #FF9BAA !important;
+  border: 2px solid #E5E7EB !important;
   padding: 8px 12px !important;
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
 }
 
-/* 입력창 (연핑크색 배경) */
+/* 입력창 (하얀색 배경) */
 .chat-input input {
   border-radius: 0 !important;
   border: none !important;
   padding: 8px 12px !important;
   font-size: 15px !important;
-  background: #FFB6C1 !important;
-  color: #FFFFFF !important;
+  background: #FFFFFF !important;
+  color: #000000 !important;
   flex: 1 !important;
 }
 
 .chat-input input::placeholder {
-  color: #9CA3AF !important;
+  color: #6B7280 !important;
   font-weight: 700 !important;
 }
 
