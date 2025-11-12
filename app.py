@@ -734,7 +734,7 @@ button[variant="primary"] {
   background: transparent !important;
 }
 
-/* 사용자 메시지 (회색 배경, 검정 글자) */
+/* 사용자 메시지 (회색 배경, 검정 글자, 글자수에 맞게 크기 조정) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
@@ -745,6 +745,9 @@ button[variant="primary"] {
   border-radius: 16px 16px 4px 16px !important;
   padding: 12px 16px !important;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+  max-width: fit-content !important;
+  width: auto !important;
+  display: inline-block !important;
 }
 
 .user-row .message *,
@@ -754,7 +757,7 @@ button[variant="primary"] {
   color: #000000 !important;
 }
 
-/* AI 메시지 (분홍 배경, 핑크 글자) */
+/* AI 메시지 (분홍 배경, 핑크 글자, 글자수에 맞게 크기 조정) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
@@ -765,6 +768,9 @@ button[variant="primary"] {
   border-radius: 16px 16px 16px 4px !important;
   padding: 12px 16px !important;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+  max-width: 80% !important;
+  width: auto !important;
+  display: inline-block !important;
 }
 
 .bot-row .message *,
