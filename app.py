@@ -371,18 +371,40 @@ def show_category_buttons():
     return gr.update(visible=True, choices=CATEGORIES)
 
 def filter_by_category(category, chat_history):
-    """선택한 카테고리의 용어 목록 표시"""
+    """선택한 카테고리의 용어 목록을 카드 형식으로 표시"""
     if not category or df_std is None:
         return chat_history, ""
     
-    terms = sorted(df_std[df_std["분류"] == category]["용어"].unique().tolist())
+    # 해당 카테고리의 모든 용어와 설명 가져오기
+    category_data = df_std[df_std["분류"] == category]
     
-    result = f"### 📁 {category}\n\n"
-    for i, term in enumerate(terms[:50], 1):  # 최대 50개만 표시
-        result += f"{i}. **{term}**\n"
+    # HTML 카드 형식으로 렌더링
+    result = f'<div style="padding: 10px;">'
+    result += f'<h3 style="color: #EF4444; margin-bottom: 20px;">📁 {category}</h3>'
     
-    if len(terms) > 50:
-        result += f"\n... 외 {len(terms) - 50}개 더 있습니다."
+    for idx, row in category_data.iterrows():
+        term = row["용어"]
+        desc = row["설명"]
+        
+        # 각 용어를 카드 형식으로 표시
+        result += f'''
+        <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                        <span style="width: 8px; height: 8px; background: #EF4444; border-radius: 50%; display: inline-block; margin-right: 8px;"></span>
+                        <h4 style="color: #EF4444; margin: 0; font-size: 16px; font-weight: 600;">{term}</h4>
+                    </div>
+                    <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
+                </div>
+                <div style="margin-left: 12px;">
+                    <span style="font-size: 20px; color: #D1D5DB;">⭐</span>
+                </div>
+            </div>
+        </div>
+        '''
+    
+    result += '</div>'
     
     chat_history.append({"role": "user", "content": f"직무분야: {category}"})
     chat_history.append({"role": "assistant", "content": result})
@@ -584,6 +606,36 @@ button.bookmark-btn-top:hover {
   background: transparent !important;
 }
 
+/* 검색창 (상단) */
+.search-input input {
+  border-radius: 24px !important;
+  border: 2px solid #e5e7eb !important;
+  padding: 12px 20px !important;
+  font-size: 14px !important;
+  background: white !important;
+  color: #000000 !important;
+}
+
+.search-input input:focus {
+  border-color: #EF4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* 작은 검색 버튼 */
+button.search-small-btn {
+  background: #EF4444 !important;
+  color: white !important;
+  border-radius: 20px !important;
+  padding: 10px 20px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  border: none !important;
+}
+
+button.search-small-btn:hover {
+  background: #DC2626 !important;
+}
+
 /* 입력창 */
 .chat-input input {
   border-radius: 24px !important;
@@ -714,6 +766,17 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
             # ② New Chat 버튼 (전체 너비)
             new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
             
+            # 용어 검색창
+            with gr.Row():
+                search_input = gr.Textbox(
+                    placeholder="🔍 용어 검색",
+                    show_label=False,
+                    container=False,
+                    elem_classes="search-input",
+                    scale=10
+                )
+                search_btn = gr.Button("검색", scale=1, elem_classes="search-small-btn")
+            
             # ③ 직무분야별 학습 (이미지 버튼)
             category_nav_btn = gr.Button(
                 "직무분야별 실무용어 학습하기",
@@ -802,6 +865,19 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         fn=lambda f: (load_excel_file(f)[0], load_excel_file(f)[2], gr.update(visible=False)),
         inputs=[file_upload],
         outputs=[upload_status, main_ui, upload_section]
+    )
+    
+    # 상단 검색창
+    search_btn.click(
+        fn=search_and_add_to_chat,
+        inputs=[search_input, chatbot, favorites_state],
+        outputs=[chatbot, search_input, feedback_row, current_term_state, star_toggle_btn]
+    )
+    
+    search_input.submit(
+        fn=search_and_add_to_chat,
+        inputs=[search_input, chatbot, favorites_state],
+        outputs=[chatbot, search_input, feedback_row, current_term_state, star_toggle_btn]
     )
     
     # 검색
