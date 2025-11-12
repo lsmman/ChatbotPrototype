@@ -357,7 +357,8 @@ def search_and_add_to_chat(user_msg, chat_history, favorites):
         # 피드백 Row 표시 + 별표 버튼 텍스트 업데이트
         return chat_history, "", gr.update(visible=True), current_term, star_text
     
-    return chat_history, "", gr.update(visible=False), None, ""
+    # 용어를 찾지 못한 경우에도 피드백 버튼 표시 (응답이 있으므로)
+    return chat_history, "", gr.update(visible=True), None, "⭐ 용어 저장하기"
 
 def new_chat(chat_history):
     """새 대화 시작"""
@@ -897,7 +898,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     send_btn = gr.Button("💬", scale=0, variant="primary")
                 
                 # 피드백 버튼들 (답변 아래 표시)
-                with gr.Row(visible=False) as feedback_row:
+                with gr.Row(visible=True) as feedback_row:
                     like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
                     dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
                     supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
