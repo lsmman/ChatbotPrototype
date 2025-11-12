@@ -811,13 +811,13 @@ button[size="sm"] {
   font-size: 13px !important;
   padding: 8px 14px !important;
   border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  color: white !important;
+  background: white !important;
+  border: 1px solid #D1D5DB !important;
+  color: #000000 !important;
 }
 
 button[size="sm"]:hover {
-  background: rgba(255, 255, 255, 0.2) !important;
+  background: #F3F4F6 !important;
   border-color: #EF4444 !important;
 }
 
