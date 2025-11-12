@@ -760,7 +760,7 @@ button.search-small-btn:hover {
   padding: 8px 12px !important;
   font-size: 15px !important;
   background: #FFFFFF !important;
-  color: #000000 !important;
+  color: #FFFFFF !important;
   flex: 1 !important;
 }
 
