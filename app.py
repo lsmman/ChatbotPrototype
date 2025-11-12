@@ -1587,15 +1587,26 @@ function isFavorite(term) {
 
 // 별 클릭 핸들러 함수 - localStorage 기반
 window.toggleStar = function(term, element) {
+    console.log('toggleStar called for term:', term);
+    
     // localStorage에서 토글
     const isFav = toggleFavorite(term);
+    console.log('Is favorite now:', isFav);
     
     // UI 업데이트
     element.textContent = isFav ? '⭐' : '☆';
     
+    // 모든 동일한 용어의 별 아이콘도 업데이트
+    document.querySelectorAll('.star-toggle').forEach(star => {
+        if (star.getAttribute('data-term') === term) {
+            star.textContent = isFav ? '⭐' : '☆';
+        }
+    });
+    
     // 현재 보고 있는 페이지가 즐겨찾기 페이지라면 새로고침
     const favoritesGrid = document.querySelector('#favorites_grid');
     if (favoritesGrid && favoritesGrid.style.display !== 'none') {
+        console.log('Updating favorites display');
         updateFavoritesDisplay();
     }
 }
@@ -1616,7 +1627,10 @@ function updateAllStars() {
 // 즐겨찾기 목록 표시 업데이트
 function updateFavoritesDisplay() {
     const favorites = getFavorites();
+    console.log('updateFavoritesDisplay - favorites:', favorites);
+    
     const displayElement = document.querySelector('#favorites_list_display');
+    console.log('displayElement found:', !!displayElement);
     
     if (!displayElement) return;
     
@@ -1630,6 +1644,9 @@ function updateFavoritesDisplay() {
                        document.querySelector('#favorites_loader_input input');
     const hiddenButton = document.querySelector('#favorites_loader_btn button') || 
                         document.querySelector('#favorites_loader_btn');
+    
+    console.log('hiddenInput found:', !!hiddenInput);
+    console.log('hiddenButton found:', !!hiddenButton);
     
     if (hiddenInput && hiddenButton) {
         hiddenInput.value = JSON.stringify(favorites);
