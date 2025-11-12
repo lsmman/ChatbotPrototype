@@ -68,11 +68,17 @@ def load_excel_file(file_obj):
         return "❌ 엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=False)
     
     try:
-        # Gradio 5에서 file_obj는 파일 경로 문자열
-        if isinstance(file_obj, str):
+        # Gradio 5에서 file_obj는 FileData 객체 또는 파일 경로
+        if hasattr(file_obj, 'path'):
+            # FileData 객체인 경우
+            with open(file_obj.path, 'rb') as f:
+                excel_bytes = io.BytesIO(f.read())
+        elif isinstance(file_obj, str):
+            # 파일 경로 문자열인 경우
             with open(file_obj, 'rb') as f:
                 excel_bytes = io.BytesIO(f.read())
         else:
+            # raw bytes인 경우
             excel_bytes = io.BytesIO(file_obj)
         
         # 전체 시트 스캔
@@ -211,7 +217,8 @@ def search_and_add_to_chat(user_msg, chat_history, favorites):
         return chat_history, "", gr.update(visible=False), None
     
     answer = lookup_definition(user_msg)
-    chat_history.append((user_msg, answer))
+    chat_history.append({"role": "user", "content": user_msg})
+    chat_history.append({"role": "assistant", "content": answer})
     
     # 성공적으로 용어를 찾은 경우 현재 용어 저장
     current_term = None
@@ -251,7 +258,8 @@ def filter_by_category(category, chat_history):
     if len(terms) > 50:
         result += f"\n... 외 {len(terms) - 50}개 더 있습니다."
     
-    chat_history.append((f"직무분야: {category}", result))
+    chat_history.append({"role": "user", "content": f"직무분야: {category}"})
+    chat_history.append({"role": "assistant", "content": result})
     return chat_history, ""
 
 # ===== 6) 알파벳·가나다순 정렬 =====
@@ -279,7 +287,8 @@ def filter_by_alphabet(filter_key, chat_history):
     if len(filtered) > 50:
         result += f"\n... 외 {len(filtered) - 50}개 더 있습니다."
     
-    chat_history.append((f"정렬: {filter_key}", result))
+    chat_history.append({"role": "user", "content": f"정렬: {filter_key}"})
+    chat_history.append({"role": "assistant", "content": result})
     return chat_history, ""
 
 # ===== 7) 즐겨찾기 관리 =====
@@ -309,7 +318,8 @@ def show_favorites(favorites, chat_history):
                 cat = entry["cat"] if entry["cat"] else "기타"
                 result += f"**■ {term}**  \n분류: {cat}\n\n"
     
-    chat_history.append(("나의 용어집", result))
+    chat_history.append({"role": "user", "content": "나의 용어집"})
+    chat_history.append({"role": "assistant", "content": result})
     return chat_history, ""
 
 # ===== 8) UI 스타일 정의 =====
@@ -501,7 +511,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                     label=None,
                     height=180,
                     show_label=False,
-                    type="tuples"
+                    type="messages"
                 )
                 
                 gr.Markdown("---")
@@ -534,7 +544,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                     label="COSWORD에게 물어보기",
                     height=450,
                     show_copy_button=True,
-                    type="tuples"
+                    type="messages"
                 )
                 
                 # 입력창
