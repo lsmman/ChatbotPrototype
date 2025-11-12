@@ -702,25 +702,35 @@ button[variant="primary"] {
   font-size: 20px !important;
 }
 
-/* 챗봇 */
-.chatbot {
+/* 챗봇 컨테이너 */
+.chatbot, 
+[data-testid="chatbot"],
+.gradio-chatbot {
   border-radius: 16px !important;
   background: white !important;
   padding: 20px !important;
   border: 1px solid #e5e7eb !important;
 }
 
-/* 챗봇 말풍선 스타일 */
-.chatbot .message-row {
-  margin-bottom: 16px !important;
+/* 챗봇 내부 스크롤 영역도 하얀색 */
+.chatbot > div,
+[data-testid="chatbot"] > div,
+.gradio-chatbot > div {
+  background: white !important;
 }
 
-/* 사용자 메시지 (오른쪽) */
-.chatbot .message-row.user {
-  justify-content: flex-end !important;
+/* 메시지 컨테이너 */
+.message-wrap,
+.message-row,
+.user-row,
+.bot-row {
+  background: transparent !important;
 }
 
-.chatbot .message-row.user .message {
+/* 사용자 메시지 */
+.user-row .message,
+.user .message,
+[data-testid="user-message"] {
   background: #F3F4F6 !important;
   color: #1F2937 !important;
   border-radius: 16px 16px 4px 16px !important;
@@ -728,12 +738,10 @@ button[variant="primary"] {
   box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
 }
 
-/* AI 메시지 (왼쪽) */
-.chatbot .message-row.bot {
-  justify-content: flex-start !important;
-}
-
-.chatbot .message-row.bot .message {
+/* AI 메시지 */
+.bot-row .message,
+.bot .message,
+[data-testid="bot-message"] {
   background: #FEE2E2 !important;
   color: #1F2937 !important;
   border-radius: 16px 16px 16px 4px !important;
@@ -742,7 +750,9 @@ button[variant="primary"] {
 }
 
 /* 아바타 이미지 스타일 */
-.chatbot .avatar-container img {
+.avatar-container img,
+.avatar img,
+[data-testid="avatar"] img {
   width: 36px !important;
   height: 36px !important;
   border-radius: 50% !important;
