@@ -327,11 +327,14 @@ def lookup_definition(query):
 
 # ===== 4) 대화 관리 함수 =====
 def search_and_add_to_chat(user_msg, chat_history, favorites):
-    """사용자 질문 처리 및 챗봇 응답"""
+    """사용자 질문 처리 및 챗봇 응답 - 새 검색시 이전 내용 리셋"""
     if not user_msg.strip():
         return chat_history, "", gr.update(visible=False), None, ""
     
     answer = lookup_definition(user_msg)
+    
+    # 새로운 검색 시 이전 대화 내용 리셋 (1개 용어만 표시)
+    chat_history = []
     chat_history.append({"role": "user", "content": user_msg})
     chat_history.append({"role": "assistant", "content": answer})
     
