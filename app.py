@@ -549,52 +549,46 @@ button.new-chat-btn:hover {
   background: #1a1a1a !important;
 }
 
-/* 학습하기 이미지 버튼 - 카테고리 */
+/* 학습하기 버튼 - 카테고리 */
 button.category-img-btn {
-  background-image: url('/file=category_button.png') !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-  border: none !important;
-  color: transparent !important;
+  background: #EF4444 !important;
+  color: white !important;
   width: 100% !important;
   height: 52px !important;
   padding: 14px 24px !important;
   margin-bottom: 16px !important;
   border-radius: 32px !important;
+  border: none !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
-  font-size: 0 !important;
-  overflow: hidden !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
 }
 
 button.category-img-btn:hover {
+  background: #DC2626 !important;
   transform: translateY(-2px) !important;
-  filter: brightness(1.05) !important;
 }
 
-/* 학습하기 이미지 버튼 - 알파벳 */
+/* 학습하기 버튼 - 알파벳 */
 button.alphabet-img-btn {
-  background-image: url('/file=alphabet_button.png') !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-  border: none !important;
-  color: transparent !important;
+  background: #EF4444 !important;
+  color: white !important;
   width: 100% !important;
   height: 52px !important;
   padding: 14px 24px !important;
   margin-bottom: 16px !important;
   border-radius: 32px !important;
+  border: none !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
-  font-size: 0 !important;
-  overflow: hidden !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
 }
 
 button.alphabet-img-btn:hover {
+  background: #DC2626 !important;
   transform: translateY(-2px) !important;
-  filter: brightness(1.05) !important;
 }
 
 /* 북마크 버튼 (우측 상단) */
