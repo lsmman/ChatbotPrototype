@@ -567,7 +567,7 @@ CSS = """
 
 /* New Chat 버튼 (검은색 둥근 버튼) */
 button.new-chat-btn {
-  background: #000000 !important;
+  background: #FFB6C1 !important;
   color: white !important;
   border-radius: 32px !important;
   padding: 14px 24px !important;
@@ -579,7 +579,7 @@ button.new-chat-btn {
 }
 
 button.new-chat-btn:hover {
-  background: #1a1a1a !important;
+  background: #FF9BAA !important;
 }
 
 /* 학습하기 버튼 - 카테고리 */
