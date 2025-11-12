@@ -270,19 +270,10 @@ def lookup_definition(query):
     if q_key in term_index:
         entries = term_index[q_key]
         entry = entries[0]
-        term_display = entry['term']
-        
-        # 자연스러운 답변 형식
-        # 질문 형식이면 "용어는~" 답변, 아니면 그냥 설명
-        is_question = original_query != q
-        if is_question:
-            answer = f"**{term_display}**는\n\n{entry['desc']}"
-        else:
-            answer = f"{entry['desc']}"
         
         # 해시태그 추가
         cat_tag = f"\n\n#{entry['cat']} 실무용어" if entry['cat'] else ""
-        return f"{answer}{cat_tag}"
+        return f"{entry['desc']}{cat_tag}"
     
     # 2단계: 한글→영어 변환 시도
     has_hangul = any('가' <= c <= '힣' for c in q)
@@ -295,17 +286,8 @@ def lookup_definition(query):
         if romanized_key in term_index:
             entries = term_index[romanized_key]
             entry = entries[0]
-            term_display = entry['term']
-            
-            # 자연스러운 답변 형식
-            is_question = original_query != q
-            if is_question:
-                answer = f"**{term_display}**는\n\n{entry['desc']}"
-            else:
-                answer = f"{entry['desc']}"
-            
             cat_tag = f"\n\n#{entry['cat']} 실무용어" if entry['cat'] else ""
-            return f"{answer}{cat_tag}"
+            return f"{entry['desc']}{cat_tag}"
     
     # 3단계: 근사치 후보 제안 (fuzzy search)
     all_keys = list(term_index.keys())
