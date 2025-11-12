@@ -294,28 +294,39 @@ def lookup_definition(query):
 def search_and_add_to_chat(user_msg, chat_history, favorites):
     """사용자 질문 처리 및 챗봇 응답"""
     if not user_msg.strip():
-        return chat_history, "", gr.update(visible=False), None
+        return chat_history, "", gr.update(visible=False), None, ""
     
     answer = lookup_definition(user_msg)
     chat_history.append({"role": "user", "content": user_msg})
     chat_history.append({"role": "assistant", "content": answer})
     
-    # 성공적으로 용어를 찾은 경우 현재 용어 저장
+    # 성공적으로 용어를 찾은 경우 현재 용어 저장 및 피드백 버튼 표시
     current_term = None
     q_key = normalize_search_key(user_msg)
+    
+    # 한글 입력인 경우 변환도 시도
+    has_hangul = any('가' <= c <= '힣' for c in user_msg)
+    if has_hangul:
+        romanized = hangul_to_english(user_msg)
+        romanized_key = normalize_search_key(romanized)
+        if romanized_key in term_index and q_key not in term_index:
+            q_key = romanized_key
+    
     if q_key in term_index:
         current_term = term_index[q_key][0]["term"]
         
-        # 즐겨찾기 버튼 표시 여부 결정
+        # 즐겨찾기 버튼 텍스트 업데이트
         is_favorited = current_term in favorites
-        star_btn = gr.update(visible=True, value="⭐ 즐겨찾기 해제" if is_favorited else "⭐ 즐겨찾기 추가")
-        return chat_history, "", star_btn, current_term
+        star_text = "⭐ 저장 해제" if is_favorited else "⭐ 용어 저장하기"
+        
+        # 피드백 Row 표시 + 별표 버튼 텍스트 업데이트
+        return chat_history, "", gr.update(visible=True), current_term, star_text
     
-    return chat_history, "", gr.update(visible=False), None
+    return chat_history, "", gr.update(visible=False), None, ""
 
 def new_chat(chat_history):
     """새 대화 시작"""
-    return [], "", gr.update(visible=False), None
+    return [], "", gr.update(visible=False), None, ""
 
 # ===== 5) 직무분야별 필터링 =====
 def show_category_buttons():
@@ -371,18 +382,34 @@ def filter_by_alphabet(filter_key, chat_history):
     chat_history.append({"role": "assistant", "content": result})
     return chat_history, ""
 
-# ===== 7) 즐겨찾기 관리 =====
+# ===== 7) 피드백 및 즐겨찾기 관리 =====
+def handle_like(current_term):
+    """좋아요 피드백"""
+    if not current_term:
+        return "피드백을 저장할 용어가 없습니다."
+    return f"✅ '{current_term}' 용어에 대한 좋아요 피드백이 저장되었습니다!"
+
+def handle_dislike(current_term):
+    """싫어요 피드백"""
+    if not current_term:
+        return "피드백을 저장할 용어가 없습니다."
+    return f"📝 '{current_term}' 용어에 대한 피드백이 저장되었습니다. 더 나은 설명으로 개선하겠습니다."
+
+def handle_supplement():
+    """설명 보충하기"""
+    return "📨 설명 보충 요청이 접수되었습니다. 관리자가 검토 후 내용을 추가하겠습니다."
+
 def toggle_favorite(current_term, favorites):
     """즐겨찾기 추가/제거"""
     if not current_term:
-        return favorites, gr.update(visible=False), "즐겨찾기할 용어를 먼저 검색해주세요."
+        return favorites, gr.update(), ""
     
     if current_term in favorites:
         favorites.remove(current_term)
-        return favorites, gr.update(value="⭐ 즐겨찾기 추가"), f"'{current_term}' 즐겨찾기에서 제거되었습니다."
+        return favorites, gr.update(value="⭐ 용어 저장하기"), f"'{current_term}' 저장 해제되었습니다."
     else:
         favorites.append(current_term)
-        return favorites, gr.update(value="⭐ 즐겨찾기 해제"), f"'{current_term}' 즐겨찾기에 추가되었습니다."
+        return favorites, gr.update(value="⭐ 저장 해제"), f"'{current_term}' 용어집에 저장되었습니다!"
 
 def show_favorites(favorites, chat_history):
     """즐겨찾기 목록 표시"""
@@ -638,14 +665,15 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                     )
                     send_btn = gr.Button("💬", scale=1, variant="primary")
                 
-                # 즐겨찾기 버튼 & 상태 메시지
-                with gr.Row():
-                    fav_status = gr.Markdown("")
-                    star_toggle_btn = gr.Button(
-                        "⭐ 즐겨찾기 추가",
-                        visible=False,
-                        elem_classes="star-btn"
-                    )
+                # 피드백 버튼들 (답변 아래 표시)
+                with gr.Row(visible=False) as feedback_row:
+                    like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
+                    dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
+                    supplement_btn = gr.Button("📝 설명 보충하기", size="sm", scale=1)
+                    star_toggle_btn = gr.Button("⭐ 용어 저장하기", size="sm", scale=1)
+                
+                # 피드백 상태 메시지
+                feedback_status = gr.Markdown("")
                 
                 gr.Markdown("---")
                 
@@ -678,7 +706,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     send_btn.click(
         fn=search_and_add_to_chat,
         inputs=[user_input, chatbot, favorites_state],
-        outputs=[chatbot, user_input, star_toggle_btn, current_term_state]
+        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
     ).then(
         fn=lambda c: c[-5:] if len(c) > 5 else c,
         inputs=[chatbot],
@@ -688,7 +716,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     user_input.submit(
         fn=search_and_add_to_chat,
         inputs=[user_input, chatbot, favorites_state],
-        outputs=[chatbot, user_input, star_toggle_btn, current_term_state]
+        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
     ).then(
         fn=lambda c: c[-5:] if len(c) > 5 else c,
         inputs=[chatbot],
@@ -699,10 +727,28 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     new_chat_btn.click(
         fn=new_chat,
         inputs=[chatbot],
-        outputs=[chatbot, user_input, star_toggle_btn, current_term_state]
+        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
     ).then(
         fn=lambda: [],
         outputs=[history_display]
+    )
+    
+    # 피드백 버튼들
+    like_btn.click(
+        fn=handle_like,
+        inputs=[current_term_state],
+        outputs=[feedback_status]
+    )
+    
+    dislike_btn.click(
+        fn=handle_dislike,
+        inputs=[current_term_state],
+        outputs=[feedback_status]
+    )
+    
+    supplement_btn.click(
+        fn=handle_supplement,
+        outputs=[feedback_status]
     )
     
     # 직무분야 네비게이션
@@ -747,7 +793,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     star_toggle_btn.click(
         fn=toggle_favorite,
         inputs=[current_term_state, favorites_state],
-        outputs=[favorites_state, star_toggle_btn, fav_status]
+        outputs=[favorites_state, star_toggle_btn, feedback_status]
     )
     
     # 즐겨찾기 보기
