@@ -881,7 +881,7 @@ button[size="sm"]:hover {
   color: #FFFFFF !important;
 }
 
-/* 아바타 컨테이너 원형 제거 */
+/* 아바타 컨테이너 원형 제거 및 크기 확장 */
 .avatar-container,
 .avatar,
 [data-testid="avatar"] {
@@ -890,6 +890,11 @@ button[size="sm"]:hover {
   background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
+  width: 140px !important;
+  height: 140px !important;
+  min-width: 140px !important;
+  min-height: 140px !important;
+  overflow: visible !important;
 }
 
 /* 아바타 이미지 스타일 (코스워드 캐릭터 크게, 원본 비율 유지) */
@@ -897,13 +902,15 @@ button[size="sm"]:hover {
 .avatar img,
 [data-testid="avatar"] img {
   width: auto !important;
-  height: 100px !important;
-  max-width: 120px !important;
+  height: 130px !important;
+  max-width: 140px !important;
+  max-height: 140px !important;
   border-radius: 0 !important;
   object-fit: contain !important;
   background: transparent !important;
   background-color: transparent !important;
   padding: 0 !important;
+  margin: 0 !important;
   box-shadow: none !important;
   border: none !important;
 }
