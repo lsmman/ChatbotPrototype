@@ -700,6 +700,14 @@ button.search-small-btn:hover {
   background: #DC2626 !important;
 }
 
+/* 입력창 영역 배경 */
+.chat-input {
+  background: #1a1a1a !important;
+  padding: 20px 32px !important;
+  border-radius: 0 0 16px 16px !important;
+  margin-top: 0 !important;
+}
+
 /* 입력창 (하얀색 배경) */
 .chat-input input {
   border-radius: 30px !important;
@@ -741,6 +749,34 @@ button[variant="primary"]:hover {
   transform: scale(1.05) !important;
 }
 
+/* 피드백 버튼 영역 */
+.feedback-row {
+  background: #000000 !important;
+  padding: 0 32px 20px 32px !important;
+  margin: 0 !important;
+}
+
+/* 피드백 버튼들 */
+button[size="sm"] {
+  font-size: 13px !important;
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: white !important;
+}
+
+button[size="sm"]:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: #EF4444 !important;
+}
+
+/* 채팅 영역 컨테이너 */
+.chat-area {
+  background: transparent !important;
+  width: 100% !important;
+}
+
 /* 챗봇 컨테이너 배경 검정색 */
 .chatbot,
 .chatbot > *,
@@ -754,9 +790,11 @@ button[variant="primary"]:hover {
 }
 
 .chatbot {
-  border-radius: 16px !important;
-  padding: 24px !important;
+  border-radius: 16px 16px 0 0 !important;
+  padding: 32px !important;
   border: none !important;
+  width: 100% !important;
+  margin-bottom: 0 !important;
 }
 
 /* 메시지 행 간격 */
