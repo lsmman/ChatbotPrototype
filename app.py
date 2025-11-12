@@ -1171,7 +1171,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                 )
                 
                 # 피드백 버튼들 (말풍선 바로 아래 표시)
-                with gr.Row(visible=True) as feedback_row:
+                with gr.Row(visible=False) as feedback_row:
                     like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
                     dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
                     supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
@@ -1180,10 +1180,10 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                 # 피드백 상태 메시지
                 feedback_status = gr.Markdown("")
                 
-                # ⑤ 입력창 "COSWORD에게 물어보기"
+                # ⑤ 입력창 "COSWORD에 물어보세요"
                 with gr.Row(elem_classes="chat-input"):
                     user_input = gr.Textbox(
-                        placeholder="COSWORD에게 물어보기",
+                        placeholder="COSWORD에 물어보세요",
                         show_label=False,
                         container=False,
                         scale=10
@@ -1263,7 +1263,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         # result: (chatbot, user_input, feedback_row, current_term_state, star_toggle_btn)
         return (
             result[0],  # chatbot
-            gr.update(value="", placeholder="COSWORD에게 물어보기"),  # user_input (플레이스홀더 복원)
+            gr.update(value="", placeholder="COSWORD에 물어보세요"),  # user_input (플레이스홀더 복원)
             result[2],  # feedback_row
             result[3],  # current_term_state
             result[4]   # star_toggle_btn
@@ -1286,7 +1286,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         """홈 화면으로 복귀 - 플레이스홀더도 원래대로 복원"""
         return (
             [],  # chatbot
-            gr.update(value="", placeholder="COSWORD에게 물어보기"),  # user_input (플레이스홀더 복원)
+            gr.update(value="", placeholder="COSWORD에 물어보세요"),  # user_input (플레이스홀더 복원)
             gr.update(visible=False),  # feedback_row
             "",  # current_term_state
             gr.update(value="⭐ 나의 용어 저장"),  # star_toggle_btn
