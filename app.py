@@ -1039,7 +1039,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                 chatbot = gr.Chatbot(
                     label=None,
                     height=400,
-                    show_copy_button=True,
+                    show_copy_button=False,
                     type="messages",
                     show_label=False,
                     elem_classes="chatbot",
