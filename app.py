@@ -736,7 +736,7 @@ button.search-small-btn:hover {
 
 /* 입력창 영역 배경 */
 .chat-input {
-  background: #1a1a1a !important;
+  background: white !important;
   padding: 20px 32px !important;
   border-radius: 0 0 16px 16px !important;
   margin-top: 0 !important;
