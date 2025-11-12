@@ -741,7 +741,7 @@ button[variant="primary"]:hover {
   transform: scale(1.05) !important;
 }
 
-/* 챗봇 컨테이너 배경 하얀색 */
+/* 챗봇 컨테이너 배경 검정색 */
 .chatbot,
 .chatbot > *,
 .chatbot .pending,
@@ -749,8 +749,8 @@ button[variant="primary"]:hover {
 .chatbot .message-row,
 .chatbot [data-testid="chatbot"],
 [data-testid="chatbot"] {
-  background: white !important;
-  background-color: white !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
 }
 
 .chatbot {
@@ -766,21 +766,20 @@ button[variant="primary"]:hover {
   margin-bottom: 16px !important;
 }
 
-/* 사용자 메시지 (연회색 말풍선, 검정 글자) */
+/* 사용자 메시지 (말풍선 없음, 흰색 글자) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
 .message.user {
-  background: #E8ECF0 !important;
-  color: #000000 !important;
-  border-radius: 20px 20px 4px 20px !important;
-  padding: 14px 18px !important;
-  max-width: 70% !important;
+  background: transparent !important;
+  color: #FFFFFF !important;
+  border-radius: 0 !important;
+  padding: 8px 0 !important;
+  max-width: 100% !important;
   width: auto !important;
-  display: inline-flex !important;
-  align-items: center !important;
+  display: block !important;
   border: none !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+  box-shadow: none !important;
   line-height: 1.6 !important;
   font-size: 15px !important;
   text-align: left !important;
@@ -801,24 +800,23 @@ button[variant="primary"]:hover {
 [data-testid="user-message"] *,
 .message.user * {
   background: transparent !important;
-  color: #000000 !important;
+  color: #FFFFFF !important;
 }
 
-/* AI 메시지 (분홍색 말풍선, 검정 글자) */
+/* AI 메시지 (말풍선 없음, 흰색 글자) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
 .message.bot {
-  background: #FEE2E2 !important;
-  color: #000000 !important;
-  border-radius: 20px 20px 20px 4px !important;
-  padding: 14px 18px !important;
-  max-width: 75% !important;
+  background: transparent !important;
+  color: #FFFFFF !important;
+  border-radius: 0 !important;
+  padding: 8px 0 !important;
+  max-width: 100% !important;
   width: auto !important;
-  display: inline-flex !important;
-  align-items: center !important;
+  display: block !important;
   border: none !important;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.08) !important;
+  box-shadow: none !important;
   line-height: 1.6 !important;
   font-size: 15px !important;
   text-align: left !important;
@@ -839,7 +837,7 @@ button[variant="primary"]:hover {
 [data-testid="bot-message"] *,
 .message.bot * {
   background: transparent !important;
-  color: #000000 !important;
+  color: #FFFFFF !important;
 }
 
 /* 아바타 컨테이너 원형 제거 */
@@ -857,8 +855,8 @@ button[variant="primary"]:hover {
 .avatar-container img,
 .avatar img,
 [data-testid="avatar"] img {
-  width: 48px !important;
-  height: 48px !important;
+  width: 80px !important;
+  height: 80px !important;
   border-radius: 0 !important;
   object-fit: contain !important;
   background: transparent !important;
