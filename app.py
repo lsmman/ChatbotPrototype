@@ -882,7 +882,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     show_label=False,
                     elem_classes="chatbot",
                     layout="bubble",
-                    avatar_images=(None, "cosword_logo.png")
+                    avatar_images=(None, "cosword_character.png")
                 )
                 
                 # ⑤ 입력창 "COSWORD에게 물어보기"
