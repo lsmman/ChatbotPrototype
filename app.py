@@ -746,7 +746,10 @@ button[variant="primary"] {
   width: 36px !important;
   height: 36px !important;
   border-radius: 50% !important;
-  object-fit: contain !important;
+  object-fit: cover !important;
+  background: white !important;
+  padding: 4px !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
 }
 
 /* 그리드 버튼 (직무분야, 알파벳) */
