@@ -678,29 +678,45 @@ button.search-small-btn:hover {
   background: #DC2626 !important;
 }
 
-/* 입력창 */
+/* 입력창 (연한 분홍 배경) */
 .chat-input input {
-  border-radius: 24px !important;
-  border: 2px solid #e5e7eb !important;
-  padding: 16px 24px !important;
-  font-size: 15px !important;
-  background: white !important;
-  color: #000000 !important;
+  border-radius: 30px !important;
+  border: none !important;
+  padding: 14px 20px !important;
+  font-size: 14px !important;
+  background: #FEE2E2 !important;
+  color: #6B7280 !important;
+}
+
+.chat-input input::placeholder {
+  color: #9CA3AF !important;
 }
 
 .chat-input input:focus {
-  border-color: #EF4444 !important;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: #FEE2E2 !important;
 }
 
-/* 전송 버튼 */
+/* 전송 버튼 (빨간색 원형) */
 button[variant="primary"] {
   background: #EF4444 !important;
   border-radius: 50% !important;
-  width: 52px !important;
-  height: 52px !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
   padding: 0 !important;
   font-size: 20px !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+button[variant="primary"]:hover {
+  background: #DC2626 !important;
+  transform: scale(1.05) !important;
 }
 
 /* 챗봇 컨테이너 배경 하얀색 */
