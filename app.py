@@ -715,19 +715,26 @@ button[variant="primary"] {
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
-.message.user,
-.message.user > p,
-.message.user > div {
+.message.user {
   background: #E8ECF0 !important;
   color: #000000 !important;
   border-radius: 18px 18px 4px 18px !important;
-  padding: 8px 12px !important;
+  padding: 8px 14px !important;
   max-width: fit-content !important;
   width: auto !important;
   display: inline-block !important;
   border: none !important;
   box-shadow: none !important;
-  line-height: 1.4 !important;
+  line-height: 1.3 !important;
+  font-size: 14px !important;
+}
+
+.user-row .message p,
+.user .message p,
+.message.user p {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.3 !important;
 }
 
 .user-row .message *,
@@ -742,19 +749,26 @@ button[variant="primary"] {
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
-.message.bot,
-.message.bot > p,
-.message.bot > div {
+.message.bot {
   background: #FEE2E2 !important;
   color: #000000 !important;
   border-radius: 18px 18px 18px 4px !important;
-  padding: 8px 12px !important;
+  padding: 8px 14px !important;
   max-width: 80% !important;
   width: auto !important;
   display: inline-block !important;
   border: none !important;
   box-shadow: none !important;
-  line-height: 1.4 !important;
+  line-height: 1.3 !important;
+  font-size: 14px !important;
+}
+
+.bot-row .message p,
+.bot .message p,
+.message.bot p {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.3 !important;
 }
 
 .bot-row .message *,
