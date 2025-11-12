@@ -847,6 +847,21 @@ button[size="sm"]:hover {
   margin-bottom: 0 !important;
 }
 
+/* 자동 생성 버튼 숨기기 */
+.chatbot button[aria-label],
+.chatbot .message-buttons-footer,
+.chatbot .message-buttons,
+.chatbot .action-button,
+.chatbot button.icon,
+button[aria-label="like"],
+button[aria-label="dislike"],
+button[aria-label="copy"],
+.copy-button,
+.like-button,
+.dislike-button {
+  display: none !important;
+}
+
 /* 메시지 행 간격 */
 .message-row,
 .user-row,
@@ -1098,6 +1113,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     label=None,
                     height=400,
                     show_copy_button=False,
+                    show_share_button=False,
                     type="messages",
                     show_label=False,
                     elem_classes="chatbot",
