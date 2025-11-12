@@ -1638,18 +1638,16 @@ function updateFavoritesDisplay() {
     }
 }
 
-// DOM 변경 감지하여 별 상태 업데이트
+// DOM 변경 감지하여 별 상태 업데이트 및 즐겨찾기 페이지 감지
 const observer = new MutationObserver((mutations) => {
     updateAllStars();
-});
-
-// 즐겨찾기 페이지 자동 로드를 위한 주기적 체크
-setInterval(() => {
+    
+    // 즐겨찾기 그리드가 표시되면 자동으로 로드
     const displayElement = document.querySelector('#favorites_list_display');
     if (displayElement && displayElement.innerHTML.includes('로딩 중')) {
         updateFavoritesDisplay();
     }
-}, 500);
+});
 
 // 페이지 로드 시 초기화
 document.addEventListener('DOMContentLoaded', () => {
