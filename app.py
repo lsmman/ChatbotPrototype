@@ -833,11 +833,11 @@ button[variant="primary"]:hover {
   background: #F9FAFB !important;
   color: #1F2937 !important;
   border: 1px solid #E5E7EB !important;
-  padding: 16px 12px !important;
+  padding: 24px 12px !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   border-radius: 10px !important;
-  min-height: 48px !important;
+  min-height: 64px !important;
 }
 
 .category-grid button:hover,
