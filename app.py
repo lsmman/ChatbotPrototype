@@ -762,7 +762,8 @@ button.search-small-btn:hover {
 }
 
 .chat-input input::placeholder {
-  color: #6B7280 !important;
+  color: #9CA3AF !important;
+  font-weight: 700 !important;
 }
 
 .chat-input input:focus {
