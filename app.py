@@ -772,19 +772,22 @@ button.search-small-btn:hover {
   background: white !important;
 }
 
-/* Enter 전송 버튼 (코스워드 메인 색상) */
+/* Enter 전송 버튼 (코스워드 메인 색상, 입력창과 동일 높이) */
 button[variant="primary"] {
   background: #EF4444 !important;
   border-radius: 8px !important;
-  padding: 10px 24px !important;
+  padding: 8px 24px !important;
   font-size: 15px !important;
   font-weight: 600 !important;
   border: none !important;
   color: white !important;
   cursor: pointer !important;
   min-width: auto !important;
-  height: auto !important;
+  height: 44px !important;
   width: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 button[variant="primary"]:hover {
