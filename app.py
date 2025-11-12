@@ -371,12 +371,13 @@ def show_category_buttons():
     return gr.update(visible=True, choices=CATEGORIES)
 
 def filter_by_category(category, chat_history):
-    """선택한 카테고리의 용어 목록을 카드 형식으로 표시"""
+    """선택한 카테고리의 용어 목록을 카드 형식으로 표시하고 드롭다운 업데이트"""
     if not category or df_std is None:
-        return chat_history, ""
+        return chat_history, "", gr.update(choices=[])
     
     # 해당 카테고리의 모든 용어와 설명 가져오기
     category_data = df_std[df_std["분류"] == category]
+    term_list = sorted(category_data["용어"].unique().tolist())
     
     # HTML 카드 형식으로 렌더링
     result = f'<div style="padding: 10px;">'
@@ -408,7 +409,7 @@ def filter_by_category(category, chat_history):
     
     chat_history.append({"role": "user", "content": f"직무분야: {category}"})
     chat_history.append({"role": "assistant", "content": result})
-    return chat_history, ""
+    return chat_history, "", gr.update(choices=term_list)
 
 # ===== 6) 알파벳·가나다순 정렬 =====
 def filter_by_alphabet(filter_key, chat_history):
@@ -455,6 +456,17 @@ def handle_dislike(current_term):
 def handle_supplement():
     """설명 보충하기"""
     return "📨 설명 보충 요청이 접수되었습니다. 관리자가 검토 후 내용을 추가하겠습니다."
+
+def add_term_to_favorites(term_name, favorites):
+    """드롭다운에서 선택한 용어를 즐겨찾기에 추가"""
+    if not term_name:
+        return favorites, "❌ 용어를 선택해주세요."
+    
+    if term_name in favorites:
+        return favorites, f"ℹ️ '{term_name}'는 이미 즐겨찾기에 있습니다."
+    
+    favorites.append(term_name)
+    return favorites, f"✅ '{term_name}'를 즐겨찾기에 추가했습니다!"
 
 def toggle_favorite(current_term, favorites):
     """즐겨찾기 추가/제거"""
@@ -835,6 +847,17 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     cat_btn_7 = gr.Button("IT", scale=1)
                     cat_btn_8 = gr.Button("경영관리", scale=1)
                     cat_btn_9 = gr.Button("HR", scale=1)
+                
+                # 용어 즐겨찾기 추가 인터페이스
+                gr.Markdown("#### 💾 즐겨찾기에 추가")
+                with gr.Row():
+                    term_selector = gr.Dropdown(
+                        choices=[],
+                        label="용어 선택",
+                        interactive=True,
+                        scale=3
+                    )
+                    add_favorite_btn = gr.Button("⭐ 추가", scale=1)
             
             # 알파벳·가나다순 버튼 그리드 (3x3)
             with gr.Column(visible=False) as alphabet_grid:
@@ -937,7 +960,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         btn.click(
             fn=lambda c, l=label: filter_by_category(l, c),
             inputs=[chatbot],
-            outputs=[chatbot, user_input]
+            outputs=[chatbot, user_input, term_selector]
         )
     
     # 알파벳·가나다순 네비게이션 (그리드 토글)
@@ -967,6 +990,13 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         fn=toggle_favorite,
         inputs=[current_term_state, favorites_state],
         outputs=[favorites_state, star_toggle_btn, feedback_status]
+    )
+    
+    # 드롭다운에서 선택한 용어를 즐겨찾기에 추가
+    add_favorite_btn.click(
+        fn=add_term_to_favorites,
+        inputs=[term_selector, favorites_state],
+        outputs=[favorites_state, feedback_status]
     )
     
     # 즐겨찾기 보기
