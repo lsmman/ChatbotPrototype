@@ -739,14 +739,26 @@ button.search-small-btn:hover {
   margin-top: 0 !important;
 }
 
+/* 입력창 컨테이너 (둥근 사각형) */
+.chat-input > div {
+  background: white !important;
+  border-radius: 12px !important;
+  border: 2px solid #E5E7EB !important;
+  padding: 8px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
 /* 입력창 (하얀색 배경) */
 .chat-input input {
-  border-radius: 30px !important;
-  border: 1px solid #E5E7EB !important;
-  padding: 14px 20px !important;
-  font-size: 14px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  padding: 8px 12px !important;
+  font-size: 15px !important;
   background: white !important;
   color: #000000 !important;
+  flex: 1 !important;
 }
 
 .chat-input input::placeholder {
@@ -754,30 +766,29 @@ button.search-small-btn:hover {
 }
 
 .chat-input input:focus {
-  border: 1px solid #EF4444 !important;
+  border: none !important;
   outline: none !important;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+  box-shadow: none !important;
   background: white !important;
 }
 
-/* 전송 버튼 (빨간색 원형) */
+/* Enter 전송 버튼 (코스워드 메인 색상) */
 button[variant="primary"] {
   background: #EF4444 !important;
-  border-radius: 50% !important;
-  width: 48px !important;
-  height: 48px !important;
-  min-width: 48px !important;
-  padding: 0 !important;
-  font-size: 20px !important;
+  border-radius: 8px !important;
+  padding: 10px 24px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
   border: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  color: white !important;
+  cursor: pointer !important;
+  min-width: auto !important;
+  height: auto !important;
+  width: auto !important;
 }
 
 button[variant="primary"]:hover {
   background: #DC2626 !important;
-  transform: scale(1.05) !important;
 }
 
 /* 피드백 버튼 영역 */
@@ -1097,15 +1108,14 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                 feedback_status = gr.Markdown("")
                 
                 # ⑤ 입력창 "COSWORD에게 물어보기"
-                with gr.Row():
+                with gr.Row(elem_classes="chat-input"):
                     user_input = gr.Textbox(
                         placeholder="COSWORD에게 물어보기",
                         show_label=False,
                         container=False,
-                        elem_classes="chat-input",
                         scale=10
                     )
-                    send_btn = gr.Button("💬", scale=0, variant="primary")
+                    send_btn = gr.Button("Enter", scale=0, variant="primary")
             
             # 직무분야별 버튼 그리드 (3x3)
             with gr.Column(visible=False) as category_grid:
