@@ -615,11 +615,20 @@ def show_favorites_from_json(favorites_json):
     return show_favorites(favorites)
 
 # ===== 8) 관리자 페이지 함수 =====
-ADMIN_PASSWORD = "112210083"
-
 def verify_admin_password(password):
     """관리자 비밀번호 검증"""
-    if password == ADMIN_PASSWORD:
+    import os
+    admin_password = os.environ.get('ADMIN_PASSWORD', '')
+    
+    if not admin_password:
+        return (
+            gr.update(),
+            gr.update(),
+            gr.update(),
+            "⚠️ 관리자 비밀번호가 설정되지 않았습니다. 시스템 관리자에게 문의하세요."
+        )
+    
+    if password == admin_password:
         return (
             gr.update(visible=False),  # main_ui
             gr.update(visible=False),  # admin_login
@@ -650,7 +659,11 @@ def get_feedback_stats():
                    SUM(CASE WHEN feedback_type = 'supplement' THEN 1 ELSE 0 END) as supplements
             FROM feedback
             GROUP BY term
-            ORDER BY (likes + dislikes + supplements) DESC
+            ORDER BY (
+                SUM(CASE WHEN feedback_type = 'like' THEN 1 ELSE 0 END) + 
+                SUM(CASE WHEN feedback_type = 'dislike' THEN 1 ELSE 0 END) + 
+                SUM(CASE WHEN feedback_type = 'supplement' THEN 1 ELSE 0 END)
+            ) DESC
         """)
         
         results = cur.fetchall()
