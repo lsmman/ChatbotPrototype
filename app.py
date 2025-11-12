@@ -559,6 +559,7 @@ button.star-btn {
   padding: 14px 18px !important;
   font-size: 15px !important;
   background: white !important;
+  color: #000000 !important;
 }
 
 .chat-input textarea:focus {
