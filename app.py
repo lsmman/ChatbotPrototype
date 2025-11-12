@@ -409,7 +409,7 @@ def filter_by_category(category, favorites):
                     <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                 </div>
                 <div style="margin-left: 12px;">
-                    <span onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
+                    <span class="star-toggle" data-term="{term_escaped}" onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
                 </div>
             </div>
         </div>
@@ -473,7 +473,7 @@ def filter_by_alphabet(filter_key, favorites):
                         <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                     </div>
                     <div style="margin-left: 12px;">
-                        <span onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
+                        <span class="star-toggle" data-term="{term_escaped}" onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
                     </div>
                 </div>
             </div>
