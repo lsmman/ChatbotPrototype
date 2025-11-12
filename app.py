@@ -371,13 +371,12 @@ def show_category_buttons():
     return gr.update(visible=True, choices=CATEGORIES)
 
 def filter_by_category(category):
-    """선택한 카테고리의 용어 목록을 카드 형식으로 표시하고 드롭다운 업데이트"""
+    """선택한 카테고리의 용어 목록을 카드 형식으로 표시"""
     if not category or df_std is None:
-        return "", gr.update(choices=[])
+        return ""
     
     # 해당 카테고리의 모든 용어와 설명 가져오기
     category_data = df_std[df_std["분류"] == category]
-    term_list = sorted(category_data["용어"].unique().tolist())
     
     # HTML 카드 형식으로 렌더링
     result = f'<div style="padding: 10px;">'
@@ -407,7 +406,7 @@ def filter_by_category(category):
     
     result += '</div>'
     
-    return result, gr.update(choices=term_list)
+    return result
 
 # ===== 6) 알파벳·가나다순 정렬 =====
 def filter_by_alphabet(filter_key, chat_history):
@@ -846,17 +845,6 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     "",
                     elem_classes="term-list-scroll"
                 )
-                
-                # 용어 즐겨찾기 추가 인터페이스
-                gr.Markdown("#### 💾 즐겨찾기에 추가")
-                with gr.Row():
-                    term_selector = gr.Dropdown(
-                        choices=[],
-                        label="용어 선택",
-                        interactive=True,
-                        scale=3
-                    )
-                    add_favorite_btn = gr.Button("⭐ 추가", scale=1)
             
             # 알파벳·가나다순 버튼 그리드 (3x3)
             with gr.Column(visible=False) as alphabet_grid:
@@ -957,7 +945,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     for btn, label in zip(cat_buttons, cat_labels):
         btn.click(
             fn=lambda l=label: filter_by_category(l),
-            outputs=[term_list_display, term_selector]
+            outputs=[term_list_display]
         )
     
     # 알파벳·가나다순 네비게이션 (그리드 토글)
@@ -987,13 +975,6 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         fn=toggle_favorite,
         inputs=[current_term_state, favorites_state],
         outputs=[favorites_state, star_toggle_btn, feedback_status]
-    )
-    
-    # 드롭다운에서 선택한 용어를 즐겨찾기에 추가
-    add_favorite_btn.click(
-        fn=add_term_to_favorites,
-        inputs=[term_selector, favorites_state],
-        outputs=[favorites_state, feedback_status]
     )
     
     # 즐겨찾기 보기
