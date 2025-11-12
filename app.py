@@ -843,6 +843,14 @@ button[variant="primary"]:hover {
   border: none !important;
 }
 
+/* 그리드 컨테이너 배경 */
+.category-grid,
+.alphabet-grid {
+  background: white !important;
+  padding: 20px !important;
+  border-radius: 12px !important;
+}
+
 /* 그리드 버튼 (직무분야, 알파벳) */
 .category-grid button,
 .alphabet-grid button {
