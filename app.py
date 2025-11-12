@@ -377,7 +377,7 @@ def show_category_buttons():
 def filter_by_category(category, favorites):
     """선택한 카테고리의 용어 목록을 카드 형식으로 표시"""
     if not category or df_std is None:
-        return ""
+        return gr.update(value="", visible=False)
     
     # 해당 카테고리의 모든 용어와 설명 가져오기
     category_data = df_std[df_std["분류"] == category]
@@ -417,13 +417,13 @@ def filter_by_category(category, favorites):
     
     result += '</div>'
     
-    return result
+    return gr.update(value=result, visible=True)
 
 # ===== 6) 알파벳·가나다순 정렬 =====
 def filter_by_alphabet(filter_key, favorites):
     """알파벳 또는 한글 초성별 용어 목록을 카드 형식으로 표시"""
     if not filter_key or not ALL_TERMS:
-        return '<div style="padding: 20px; text-align: center; color: #6B7280;">용어가 없습니다.</div>'
+        return gr.update(value='<div style="padding: 20px; text-align: center; color: #6B7280;">용어가 없습니다.</div>', visible=True)
     
     filtered = []
     
@@ -438,7 +438,7 @@ def filter_by_alphabet(filter_key, favorites):
         filtered = [t for t in ALL_TERMS if kor_bucket(t) == filter_key]
     
     if not filtered:
-        return f'<div style="padding: 20px; text-align: center; color: #6B7280;">{filter_key}로 시작하는 용어가 없습니다.</div>'
+        return gr.update(value=f'<div style="padding: 20px; text-align: center; color: #6B7280;">{filter_key}로 시작하는 용어가 없습니다.</div>', visible=True)
     
     # HTML 카드 형식으로 렌더링
     result = '<div style="padding: 10px;">'
@@ -480,7 +480,7 @@ def filter_by_alphabet(filter_key, favorites):
             '''
     
     result += '</div>'
-    return result
+    return gr.update(value=result, visible=True)
 
 # ===== 7) 피드백 및 즐겨찾기 관리 =====
 def save_feedback_to_db(term, feedback_type, supplement_text=None):
@@ -565,7 +565,7 @@ def toggle_favorite(current_term, favorites):
 def show_favorites(favorites):
     """즐겨찾기 목록을 카드 형식으로 표시"""
     if not favorites:
-        return '<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 저장된 용어가 없습니다.</div>'
+        return gr.update(value='<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 저장된 용어가 없습니다.</div>', visible=True)
     
     # HTML 카드 형식으로 렌더링
     result = '<div style="padding: 10px;">'
@@ -603,7 +603,7 @@ def show_favorites(favorites):
             '''
     
     result += '</div>'
-    return result
+    return gr.update(value=result, visible=True)
 
 def show_favorites_from_json(favorites_json):
     """localStorage에서 받은 JSON 문자열로 즐겨찾기 표시"""
@@ -2174,7 +2174,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
             gr.update(visible=False),  # category_grid
             gr.update(visible=False),  # alphabet_grid
             gr.update(visible=True),   # favorites_grid
-            '<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 로딩 중...</div>'  # favorites_list_display
+            gr.update(value='<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 로딩 중...</div>', visible=True)  # favorites_list_display
         )
     
     # favorites_loader 이벤트 (localStorage에서 받은 데이터로 HTML 생성)
