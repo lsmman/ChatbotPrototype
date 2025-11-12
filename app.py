@@ -696,13 +696,13 @@ button.bookmark-btn-top:hover {
 
 /* 메인 영역 */
 .main-area {
-  background: white !important;
+  background: #FFB6C1 !important;
 }
 
 /* 채팅 영역 배경 */
 .chat-area,
 [data-testid="column"] {
-  background: white !important;
+  background: #FFB6C1 !important;
 }
 
 /* 검색창 (상단) */
