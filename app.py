@@ -1187,7 +1187,6 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
             
             # 알파벳·가나다순 버튼 그리드 (3x3)
             with gr.Column(visible=False) as alphabet_grid:
-                gr.Markdown("### 알파벳·가나다순 정렬")
                 with gr.Row():
                     alpha_btn_1 = gr.Button("1-9", scale=1)
                     alpha_btn_2 = gr.Button("A-Z", scale=1)
