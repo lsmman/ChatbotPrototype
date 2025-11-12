@@ -413,10 +413,10 @@ def filter_by_category(category):
     return result
 
 # ===== 6) 알파벳·가나다순 정렬 =====
-def filter_by_alphabet(filter_key, chat_history):
-    """알파벳 또는 한글 초성별 용어 목록 표시"""
+def filter_by_alphabet(filter_key):
+    """알파벳 또는 한글 초성별 용어 목록을 카드 형식으로 표시"""
     if not filter_key or not ALL_TERMS:
-        return chat_history, ""
+        return '<div style="padding: 20px; text-align: center; color: #6B7280;">용어가 없습니다.</div>'
     
     filtered = []
     
@@ -430,16 +430,43 @@ def filter_by_alphabet(filter_key, chat_history):
     else:
         filtered = [t for t in ALL_TERMS if kor_bucket(t) == filter_key]
     
-    result = f"### 🔤 {filter_key}\n\n"
-    for i, term in enumerate(sorted(filtered)[:50], 1):
-        result += f"{i}. **{term}**\n"
+    if not filtered:
+        return f'<div style="padding: 20px; text-align: center; color: #6B7280;">{filter_key}로 시작하는 용어가 없습니다.</div>'
     
-    if len(filtered) > 50:
-        result += f"\n... 외 {len(filtered) - 50}개 더 있습니다."
+    # HTML 카드 형식으로 렌더링
+    result = '<div style="padding: 10px;">'
+    result += f'<h3 style="color: #EF4444; margin-bottom: 20px;">🔤 {filter_key}</h3>'
     
-    chat_history.append({"role": "user", "content": f"정렬: {filter_key}"})
-    chat_history.append({"role": "assistant", "content": result})
-    return chat_history, ""
+    for term in sorted(filtered):
+        # 용어 정보 가져오기
+        q_key = normalize_search_key(term)
+        if q_key in term_index:
+            entry = term_index[q_key][0]
+            term_display = entry["term"]
+            desc = entry["desc"]
+            cat = entry["cat"] if entry["cat"] else "기타"
+            
+            # 각 용어를 카드 형식으로 표시
+            result += f'''
+            <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; position: relative;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                            <span style="width: 8px; height: 8px; background: #EF4444; border-radius: 50%; display: inline-block; margin-right: 8px;"></span>
+                            <h4 style="color: #EF4444; margin: 0; font-size: 16px; font-weight: 600;">{term_display}</h4>
+                        </div>
+                        <p style="color: #6B7280; margin: 0 0 8px 0; font-size: 12px;">📁 {cat}</p>
+                        <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
+                    </div>
+                    <div style="margin-left: 12px;">
+                        <span style="font-size: 20px; color: #D1D5DB;">⭐</span>
+                    </div>
+                </div>
+            </div>
+            '''
+    
+    result += '</div>'
+    return result
 
 # ===== 7) 피드백 및 즐겨찾기 관리 =====
 def save_feedback_to_db(term, feedback_type):
@@ -1199,11 +1226,15 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     alpha_btn_7 = gr.Button("ㅈ-ㅊ", scale=1)
                     alpha_btn_8 = gr.Button("ㅋ-ㅌ", scale=1)
                     alpha_btn_9 = gr.Button("ㅍ-ㅎ", scale=1)
+                
+                # 용어 목록 표시 영역 (스크롤 가능)
+                alphabet_list_display = gr.HTML(
+                    "",
+                    elem_classes="term-list-scroll"
+                )
             
             # 나만의 실무용어집 그리드
             with gr.Column(visible=False) as favorites_grid:
-                gr.Markdown("### ⭐ 나만의 실무용어집")
-                
                 # 용어 목록 표시 영역 (스크롤 가능)
                 favorites_list_display = gr.HTML(
                     "",
@@ -1326,9 +1357,9 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     
     for btn, label in zip(alpha_buttons, alpha_labels):
         btn.click(
-            fn=lambda c, l=label: filter_by_alphabet(l, c),
-            inputs=[chatbot],
-            outputs=[chatbot, user_input]
+            fn=lambda l=label: filter_by_alphabet(l),
+            inputs=[],
+            outputs=[alphabet_list_display]
         )
     
     # 즐겨찾기 토글
