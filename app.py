@@ -601,6 +601,20 @@ button.alphabet-img-btn:hover {
 }
 
 /* 용어 선택 드롭다운 (하얀색) */
+.term-dropdown-white {
+  background: white !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 8px !important;
+}
+
+.term-dropdown-white .wrap,
+.term-dropdown-white .wrap-inner,
+.term-dropdown-white label,
+.term-dropdown-white > div {
+  background: white !important;
+  border: none !important;
+}
+
 .term-dropdown-white select,
 .term-dropdown-white input {
   background: white !important;
