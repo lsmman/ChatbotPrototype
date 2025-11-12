@@ -879,9 +879,11 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     term_selector = gr.Dropdown(
                         choices=[],
                         label="용어 선택",
+                        show_label=False,
                         interactive=True,
                         scale=3,
-                        elem_classes="term-dropdown-white"
+                        elem_classes="term-dropdown-white",
+                        container=False
                     )
                     add_favorite_btn = gr.Button("⭐ 추가", scale=1, elem_classes="add-fav-btn-white")
             
