@@ -711,7 +711,7 @@ button[variant="primary"] {
   border: 1px solid #e5e7eb !important;
 }
 
-/* 사용자 메시지 (연회색 말풍선, 검정 글자, 중앙 정렬) */
+/* 사용자 메시지 (연회색 말풍선, 검정 글자, 왼쪽 정렬, 수직 중앙) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
@@ -724,12 +724,11 @@ button[variant="primary"] {
   width: auto !important;
   display: inline-flex !important;
   align-items: center !important;
-  justify-content: center !important;
   border: none !important;
   box-shadow: none !important;
   line-height: 1.4 !important;
   font-size: 14px !important;
-  text-align: center !important;
+  text-align: left !important;
 }
 
 .user-row .message p,
@@ -738,7 +737,7 @@ button[variant="primary"] {
   margin: 0 !important;
   padding: 0 !important;
   line-height: 1.4 !important;
-  text-align: center !important;
+  text-align: left !important;
 }
 
 .user-row .message *,
@@ -749,7 +748,7 @@ button[variant="primary"] {
   color: #000000 !important;
 }
 
-/* AI 메시지 (분홍색 말풍선, 검정 글자, 중앙 정렬) */
+/* AI 메시지 (분홍색 말풍선, 검정 글자, 왼쪽 정렬, 수직 중앙) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
@@ -762,12 +761,11 @@ button[variant="primary"] {
   width: auto !important;
   display: inline-flex !important;
   align-items: center !important;
-  justify-content: center !important;
   border: none !important;
   box-shadow: none !important;
   line-height: 1.4 !important;
   font-size: 14px !important;
-  text-align: center !important;
+  text-align: left !important;
 }
 
 .bot-row .message p,
@@ -776,7 +774,7 @@ button[variant="primary"] {
   margin: 0 !important;
   padding: 0 !important;
   line-height: 1.4 !important;
-  text-align: center !important;
+  text-align: left !important;
 }
 
 .bot-row .message *,
