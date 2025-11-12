@@ -374,7 +374,7 @@ def show_category_buttons():
         return gr.update(visible=False)
     return gr.update(visible=True, choices=CATEGORIES)
 
-def filter_by_category(category):
+def filter_by_category(category, favorites):
     """선택한 카테고리의 용어 목록을 카드 형식으로 표시"""
     if not category or df_std is None:
         return ""
@@ -390,6 +390,10 @@ def filter_by_category(category):
         term = row["용어"]
         desc = row["설명"]
         
+        # 저장 여부에 따라 별 색상 결정
+        is_saved = term in favorites
+        star_color = "#FCD34D" if is_saved else "#FFFFFF"
+        
         # 각 용어를 카드 형식으로 표시
         result += f'''
         <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; position: relative;">
@@ -402,7 +406,7 @@ def filter_by_category(category):
                     <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                 </div>
                 <div style="margin-left: 12px;">
-                    <span style="font-size: 20px; color: #D1D5DB;">⭐</span>
+                    <span class="star-toggle" data-term="{term}" style="font-size: 20px; color: {star_color}; cursor: pointer; user-select: none;">⭐</span>
                 </div>
             </div>
         </div>
@@ -413,7 +417,7 @@ def filter_by_category(category):
     return result
 
 # ===== 6) 알파벳·가나다순 정렬 =====
-def filter_by_alphabet(filter_key):
+def filter_by_alphabet(filter_key, favorites):
     """알파벳 또는 한글 초성별 용어 목록을 카드 형식으로 표시"""
     if not filter_key or not ALL_TERMS:
         return '<div style="padding: 20px; text-align: center; color: #6B7280;">용어가 없습니다.</div>'
@@ -446,6 +450,10 @@ def filter_by_alphabet(filter_key):
             desc = entry["desc"]
             cat = entry["cat"] if entry["cat"] else "기타"
             
+            # 저장 여부에 따라 별 색상 결정
+            is_saved = term_display in favorites
+            star_color = "#FCD34D" if is_saved else "#FFFFFF"
+            
             # 각 용어를 카드 형식으로 표시
             result += f'''
             <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; position: relative;">
@@ -459,7 +467,7 @@ def filter_by_alphabet(filter_key):
                         <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                     </div>
                     <div style="margin-left: 12px;">
-                        <span style="font-size: 20px; color: #D1D5DB;">⭐</span>
+                        <span class="star-toggle" data-term="{term_display}" style="font-size: 20px; color: {star_color}; cursor: pointer; user-select: none;">⭐</span>
                     </div>
                 </div>
             </div>
@@ -1092,6 +1100,32 @@ button[aria-label="copy"],
 ::-webkit-scrollbar-thumb:hover {
   background: #9CA3AF;
 }
+</style>
+
+<script>
+// 별 클릭 이벤트 처리
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('star-toggle')) {
+        const term = e.target.getAttribute('data-term');
+        if (term) {
+            // Hidden input에 용어명 설정
+            const hiddenInput = document.querySelector('#hidden_star_term input');
+            if (hiddenInput) {
+                hiddenInput.value = term;
+                hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                
+                // Hidden button 클릭
+                setTimeout(() => {
+                    const hiddenButton = document.querySelector('#hidden_star_btn');
+                    if (hiddenButton) {
+                        hiddenButton.click();
+                    }
+                }, 100);
+            }
+        }
+    }
+});
+</script>
 """
 
 # ===== 9) 기본 엑셀 파일 자동 로드 =====
@@ -1250,6 +1284,10 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     "",
                     elem_classes="term-list-scroll"
                 )
+            
+            # Hidden components for star toggle
+            hidden_star_term = gr.Textbox(visible=False, elem_id="hidden_star_term")
+            hidden_star_btn = gr.Button(visible=False, elem_id="hidden_star_btn")
     
     # ===== 이벤트 바인딩 =====
     
@@ -1361,11 +1399,13 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     # 카테고리 버튼 클릭 이벤트 (9개)
     cat_buttons = [cat_btn_1, cat_btn_2, cat_btn_3, cat_btn_4, cat_btn_5, cat_btn_6, cat_btn_7, cat_btn_8, cat_btn_9]
     cat_labels = ["R&I", "생산", "품질", "구매/수출/수입", "영업/마케팅/트렌드", "디자인", "IT", "경영관리", "HR"]
+    current_category_state = gr.State(None)
     
     for btn, label in zip(cat_buttons, cat_labels):
         btn.click(
-            fn=lambda l=label: filter_by_category(l),
-            outputs=[term_list_display]
+            fn=lambda f, l=label: (filter_by_category(l, f), l),
+            inputs=[favorites_state],
+            outputs=[term_list_display, current_category_state]
         )
     
     # 알파벳·가나다순 네비게이션 (그리드 토글)
@@ -1382,12 +1422,13 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     # 알파벳 버튼 클릭 이벤트 (9개)
     alpha_buttons = [alpha_btn_1, alpha_btn_2, alpha_btn_3, alpha_btn_4, alpha_btn_5, alpha_btn_6, alpha_btn_7, alpha_btn_8, alpha_btn_9]
     alpha_labels = ["1-9", "A-Z", "ㄱ-ㄴ", "ㄷ-ㄹ", "ㅁ-ㅂ", "ㅅ-ㅇ", "ㅈ-ㅊ", "ㅋ-ㅌ", "ㅍ-ㅎ"]
+    current_alpha_state = gr.State(None)
     
     for btn, label in zip(alpha_buttons, alpha_labels):
         btn.click(
-            fn=lambda l=label: filter_by_alphabet(l),
-            inputs=[],
-            outputs=[alphabet_list_display]
+            fn=lambda f, l=label: (filter_by_alphabet(l, f), l),
+            inputs=[favorites_state],
+            outputs=[alphabet_list_display, current_alpha_state]
         )
     
     # 즐겨찾기 토글
@@ -1395,6 +1436,36 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         fn=toggle_favorite,
         inputs=[current_term_state, favorites_state],
         outputs=[favorites_state, star_toggle_btn, feedback_status]
+    )
+    
+    # Hidden star button click handler
+    def handle_star_toggle_from_grid(term, favorites, current_cat, current_alpha):
+        """카드의 별 클릭 시 즐겨찾기 토글"""
+        if not term:
+            return favorites, "", ""
+        
+        # 즐겨찾기 토글
+        if term in favorites:
+            favorites.remove(term)
+        else:
+            favorites.append(term)
+        
+        # 현재 보고 있는 그리드 업데이트
+        cat_html = ""
+        alpha_html = ""
+        
+        if current_cat:
+            cat_html = filter_by_category(current_cat, favorites)
+        
+        if current_alpha:
+            alpha_html = filter_by_alphabet(current_alpha, favorites)
+        
+        return favorites, cat_html, alpha_html
+    
+    hidden_star_btn.click(
+        fn=handle_star_toggle_from_grid,
+        inputs=[hidden_star_term, favorites_state, current_category_state, current_alpha_state],
+        outputs=[favorites_state, term_list_display, alphabet_list_display]
     )
     
     # 즐겨찾기 보기 (그리드 전환)
