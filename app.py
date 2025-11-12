@@ -510,7 +510,7 @@ def toggle_favorite(current_term, favorites):
         return favorites, gr.update(value="⭐ 나의 용어 저장"), f"✅ '{current_term}' 저장이 해제되었습니다."
     else:
         favorites.append(current_term)
-        return favorites, gr.update(value="✓ 저장됨"), f"✅ '{current_term}' 나만의 용어집에 저장되었습니다!"
+        return favorites, gr.update(value="✓ 저장됨"), f"✅ '{current_term}' 나만의 실무용어집에 저장되었습니다!"
 
 def show_favorites(favorites):
     """즐겨찾기 목록을 카드 형식으로 표시"""
@@ -519,7 +519,7 @@ def show_favorites(favorites):
     
     # HTML 카드 형식으로 렌더링
     result = '<div style="padding: 10px;">'
-    result += '<h3 style="color: #EF4444; margin-bottom: 20px;">⭐ 나만의 용어집</h3>'
+    result += '<h3 style="color: #EF4444; margin-bottom: 20px;">⭐ 나만의 실무용어집</h3>'
     
     for term in favorites:
         # 용어 정보 가져오기
@@ -1200,9 +1200,9 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     alpha_btn_8 = gr.Button("ㅋ-ㅌ", scale=1)
                     alpha_btn_9 = gr.Button("ㅍ-ㅎ", scale=1)
             
-            # 나만의 용어집 그리드
+            # 나만의 실무용어집 그리드
             with gr.Column(visible=False) as favorites_grid:
-                gr.Markdown("### ⭐ 나만의 용어집")
+                gr.Markdown("### ⭐ 나만의 실무용어집")
                 
                 # 용어 목록 표시 영역 (스크롤 가능)
                 favorites_list_display = gr.HTML(
