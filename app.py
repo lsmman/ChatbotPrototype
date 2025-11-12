@@ -624,7 +624,21 @@ button.fav-btn-top:hover {
 }
 """
 
-# ===== 9) Gradio UI 구성 =====
+# ===== 9) 기본 엑셀 파일 자동 로드 =====
+DEFAULT_EXCEL_PATH = "default_glossary.xlsx"
+
+def auto_load_default_file():
+    """앱 시작 시 기본 엑셀 파일 자동 로드"""
+    import os
+    if os.path.exists(DEFAULT_EXCEL_PATH):
+        try:
+            msg, sidebar_vis, main_vis = load_excel_file(DEFAULT_EXCEL_PATH)
+            return msg, sidebar_vis, main_vis, gr.update(visible=False)
+        except:
+            return "기본 파일 로드 실패. 엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=False), gr.update(visible=True)
+    return "엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=False), gr.update(visible=True)
+
+# ===== 10) Gradio UI 구성 =====
 theme = gr.themes.Soft(primary_hue="red", neutral_hue="slate")
 
 with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=theme) as demo:
@@ -645,8 +659,8 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
         </div>
     """)
     
-    # 파일 업로드
-    with gr.Row():
+    # 파일 업로드 (조건부 표시)
+    with gr.Row(visible=True) as upload_section:
         with gr.Column(scale=1):
             file_upload = gr.File(
                 label="📁 엑셀 파일 업로드",
@@ -765,11 +779,17 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     
     # ===== 이벤트 바인딩 =====
     
+    # 앱 로드 시 기본 파일 자동 로드
+    demo.load(
+        fn=auto_load_default_file,
+        outputs=[upload_status, sidebar_ui, main_ui, upload_section]
+    )
+    
     # 파일 업로드
     file_upload.change(
-        fn=load_excel_file,
+        fn=lambda f: (*load_excel_file(f), gr.update(visible=False)),
         inputs=[file_upload],
-        outputs=[upload_status, sidebar_ui, main_ui]
+        outputs=[upload_status, sidebar_ui, main_ui, upload_section]
     )
     
     # 검색
