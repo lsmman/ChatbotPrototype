@@ -495,7 +495,7 @@ def handle_like(current_term):
         return "피드백을 저장할 용어가 없습니다."
     
     if save_feedback_to_db(current_term, 'like'):
-        return f"✅ '{current_term}' 용어에 대한 좋아요 피드백이 저장되었습니다!"
+        return "좋아요를 눌렀습니다."
     else:
         return f"⚠️ 피드백 저장 중 오류가 발생했습니다."
 
@@ -505,14 +505,14 @@ def handle_dislike(current_term):
         return "피드백을 저장할 용어가 없습니다."
     
     if save_feedback_to_db(current_term, 'dislike'):
-        return f"📝 '{current_term}' 용어에 대한 피드백이 저장되었습니다. 더 나은 설명으로 개선하겠습니다."
+        return "싫어요를 눌렀습니다."
     else:
         return f"⚠️ 피드백 저장 중 오류가 발생했습니다."
 
 def handle_supplement():
     """설명 보충하기 - 입력창 플레이스홀더 변경"""
     return (
-        "📨 용어 설명을 보충해주세요.",  # feedback_status
+        "용어 설명을 보충했습니다.",  # feedback_status
         gr.update(placeholder="용어 설명을 보충해주세요")  # user_input
     )
 
@@ -534,10 +534,10 @@ def toggle_favorite(current_term, favorites):
     
     if current_term in favorites:
         favorites.remove(current_term)
-        return favorites, gr.update(value="⭐ 나의 용어 저장"), f"✅ '{current_term}' 저장이 해제되었습니다."
+        return favorites, gr.update(value="⭐ 나의 용어 저장"), "용어 저장을 해제했습니다."
     else:
         favorites.append(current_term)
-        return favorites, gr.update(value="✓ 저장됨"), f"✅ '{current_term}' 나만의 실무용어집에 저장되었습니다!"
+        return favorites, gr.update(value="✓ 저장됨"), "용어를 저장했습니다."
 
 def show_favorites(favorites):
     """즐겨찾기 목록을 카드 형식으로 표시"""
