@@ -515,44 +515,22 @@ button.new-chat-btn:hover {
   background: #1a1a1a !important;
 }
 
-/* 학습하기 버튼 행 */
-.learn-btn-row {
+/* 학습하기 이미지 버튼 */
+.learn-btn-image {
   margin-bottom: 16px !important;
-  background: white !important;
-  border: 2px solid #e5e7eb !important;
-  border-radius: 16px !important;
-  padding: 12px 16px !important;
+  cursor: pointer !important;
+  transition: transform 0.2s ease !important;
 }
 
-/* 학습하기 버튼 텍스트 */
-button.learn-btn-text {
-  background: transparent !important;
-  border: none !important;
-  padding: 8px !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  text-align: left !important;
-  color: #1F2937 !important;
+.learn-btn-image:hover {
+  transform: translateY(-2px) !important;
 }
 
-button.learn-btn-text:hover {
-  background: transparent !important;
-  color: #EF4444 !important;
-}
-
-/* X 닫기 버튼 */
-button.close-btn {
-  background: transparent !important;
-  border: none !important;
-  color: #9CA3AF !important;
-  font-size: 18px !important;
-  padding: 4px 8px !important;
-  min-width: 32px !important;
-}
-
-button.close-btn:hover {
-  color: #1F2937 !important;
-  background: #F3F4F6 !important;
+.learn-btn-image img {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block !important;
 }
 
 /* 북마크 버튼 (우측 상단) */
@@ -706,29 +684,25 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
             # ② New Chat 버튼 (전체 너비)
             new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
             
-            # ③ 직무분야별 학습
-            with gr.Row(elem_classes="learn-btn-row"):
-                with gr.Column(scale=1, min_width=50):
-                    gr.HTML('<div style="width: 40px; height: 40px; background: #EF4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;">🔍</div>')
-                with gr.Column(scale=9):
-                    category_nav_btn = gr.Button(
-                        "직무분야별 실무용어 학습하기",
-                        elem_classes="learn-btn-text"
-                    )
-                with gr.Column(scale=1, min_width=50):
-                    category_close = gr.Button("✕", elem_classes="close-btn", size="sm")
+            # ③ 직무분야별 학습 (이미지 버튼)
+            category_nav_btn = gr.Image(
+                "category_button.png",
+                show_label=False,
+                show_download_button=False,
+                container=False,
+                elem_classes="learn-btn-image",
+                interactive=True
+            )
             
-            # ④ 알파벳·가나다순 학습
-            with gr.Row(elem_classes="learn-btn-row"):
-                with gr.Column(scale=1, min_width=50):
-                    gr.HTML('<div style="width: 40px; height: 40px; background: #EF4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;">📝</div>')
-                with gr.Column(scale=9):
-                    alphabet_nav_btn = gr.Button(
-                        "알파벳·가나다순 실무용어 학습하기",
-                        elem_classes="learn-btn-text"
-                    )
-                with gr.Column(scale=1, min_width=50):
-                    alphabet_close = gr.Button("✕", elem_classes="close-btn", size="sm")
+            # ④ 알파벳·가나다순 학습 (이미지 버튼)
+            alphabet_nav_btn = gr.Image(
+                "alphabet_button.png",
+                show_label=False,
+                show_download_button=False,
+                container=False,
+                elem_classes="learn-btn-image",
+                interactive=True
+            )
             
             # 챗봇 영역
             chatbot = gr.Chatbot(
@@ -851,7 +825,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         """카테고리 그리드 토글"""
         return gr.update(visible=not current_visible), gr.update(visible=False), not current_visible
     
-    category_nav_btn.click(
+    category_nav_btn.select(
         fn=toggle_category_grid,
         inputs=[gr.State(False)],
         outputs=[category_grid, alphabet_grid, gr.State()]
@@ -873,7 +847,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         """알파벳 그리드 토글"""
         return gr.update(visible=False), gr.update(visible=not current_visible), not current_visible
     
-    alphabet_nav_btn.click(
+    alphabet_nav_btn.select(
         fn=toggle_alphabet_grid,
         inputs=[gr.State(False)],
         outputs=[category_grid, alphabet_grid, gr.State()]
