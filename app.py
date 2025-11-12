@@ -377,7 +377,7 @@ def show_category_buttons():
 def filter_by_category(category, favorites):
     """선택한 카테고리의 용어 목록을 카드 형식으로 표시"""
     if not category or df_std is None:
-        return gr.update(value="", visible=False)
+        return ""
     
     # 해당 카테고리의 모든 용어와 설명 가져오기
     category_data = df_std[df_std["분류"] == category]
@@ -387,8 +387,8 @@ def filter_by_category(category, favorites):
     result += f'<h3 style="color: #EF4444; margin-bottom: 20px;">📁 {category}</h3>'
     
     for idx, row in category_data.iterrows():
-        term = str(row["용어"])
-        desc = str(row["설명"])
+        term = row["용어"]
+        desc = row["설명"]
         
         # 저장 여부에 따라 별 모양 결정
         is_saved = term in favorites
@@ -409,7 +409,7 @@ def filter_by_category(category, favorites):
                     <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                 </div>
                 <div style="margin-left: 12px;">
-                    <span class="star-toggle" data-term="{term_escaped}" onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
+                    <span onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
                 </div>
             </div>
         </div>
@@ -417,13 +417,13 @@ def filter_by_category(category, favorites):
     
     result += '</div>'
     
-    return gr.update(value=result, visible=True)
+    return result
 
 # ===== 6) 알파벳·가나다순 정렬 =====
 def filter_by_alphabet(filter_key, favorites):
     """알파벳 또는 한글 초성별 용어 목록을 카드 형식으로 표시"""
     if not filter_key or not ALL_TERMS:
-        return gr.update(value='<div style="padding: 20px; text-align: center; color: #6B7280;">용어가 없습니다.</div>', visible=True)
+        return '<div style="padding: 20px; text-align: center; color: #6B7280;">용어가 없습니다.</div>'
     
     filtered = []
     
@@ -438,7 +438,7 @@ def filter_by_alphabet(filter_key, favorites):
         filtered = [t for t in ALL_TERMS if kor_bucket(t) == filter_key]
     
     if not filtered:
-        return gr.update(value=f'<div style="padding: 20px; text-align: center; color: #6B7280;">{filter_key}로 시작하는 용어가 없습니다.</div>', visible=True)
+        return f'<div style="padding: 20px; text-align: center; color: #6B7280;">{filter_key}로 시작하는 용어가 없습니다.</div>'
     
     # HTML 카드 형식으로 렌더링
     result = '<div style="padding: 10px;">'
@@ -473,14 +473,14 @@ def filter_by_alphabet(filter_key, favorites):
                         <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                     </div>
                     <div style="margin-left: 12px;">
-                        <span class="star-toggle" data-term="{term_escaped}" onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
+                        <span onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
                     </div>
                 </div>
             </div>
             '''
     
     result += '</div>'
-    return gr.update(value=result, visible=True)
+    return result
 
 # ===== 7) 피드백 및 즐겨찾기 관리 =====
 def save_feedback_to_db(term, feedback_type, supplement_text=None):
@@ -565,7 +565,7 @@ def toggle_favorite(current_term, favorites):
 def show_favorites(favorites):
     """즐겨찾기 목록을 카드 형식으로 표시"""
     if not favorites:
-        return gr.update(value='<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 저장된 용어가 없습니다.</div>', visible=True)
+        return '<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 저장된 용어가 없습니다.</div>'
     
     # HTML 카드 형식으로 렌더링
     result = '<div style="padding: 10px;">'
@@ -603,7 +603,7 @@ def show_favorites(favorites):
             '''
     
     result += '</div>'
-    return gr.update(value=result, visible=True)
+    return result
 
 def show_favorites_from_json(favorites_json):
     """localStorage에서 받은 JSON 문자열로 즐겨찾기 표시"""
@@ -614,303 +614,7 @@ def show_favorites_from_json(favorites_json):
         favorites = []
     return show_favorites(favorites)
 
-# ===== 8) 관리자 페이지 함수 =====
-def verify_admin_password(password):
-    """관리자 비밀번호 검증"""
-    import os
-    admin_password = os.environ.get('ADMIN_PASSWORD', '112210083')
-    
-    if password == admin_password:
-        return (
-            gr.update(visible=False),  # main_ui
-            gr.update(visible=False),  # admin_login
-            gr.update(visible=True),   # admin_page
-            ""  # 에러 메시지 초기화
-        )
-    else:
-        return (
-            gr.update(),  # main_ui
-            gr.update(),  # admin_login
-            gr.update(),  # admin_page
-            "❌ 비밀번호가 틀렸습니다."
-        )
-
-def get_feedback_stats():
-    """피드백 통계 조회"""
-    import os
-    import psycopg2
-    
-    try:
-        conn = psycopg2.connect(os.environ['DATABASE_URL'])
-        cur = conn.cursor()
-        
-        cur.execute("""
-            SELECT term, 
-                   SUM(CASE WHEN feedback_type = 'like' THEN 1 ELSE 0 END) as likes,
-                   SUM(CASE WHEN feedback_type = 'dislike' THEN 1 ELSE 0 END) as dislikes,
-                   SUM(CASE WHEN feedback_type = 'supplement' THEN 1 ELSE 0 END) as supplements
-            FROM feedback
-            GROUP BY term
-            ORDER BY (
-                SUM(CASE WHEN feedback_type = 'like' THEN 1 ELSE 0 END) + 
-                SUM(CASE WHEN feedback_type = 'dislike' THEN 1 ELSE 0 END) + 
-                SUM(CASE WHEN feedback_type = 'supplement' THEN 1 ELSE 0 END)
-            ) DESC
-        """)
-        
-        results = cur.fetchall()
-        cur.close()
-        conn.close()
-        
-        if not results:
-            return "<div style='padding: 20px; text-align: center;'>피드백 데이터가 없습니다.</div>"
-        
-        html = """
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; background: white;">
-                <thead>
-                    <tr style="background: #EF4444; color: white;">
-                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">용어</th>
-                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">👍 좋아요</th>
-                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">👎 싫어요</th>
-                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">📝 보충</th>
-                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd;">전체</th>
-                    </tr>
-                </thead>
-                <tbody>
-        """
-        
-        for term, likes, dislikes, supplements in results:
-            total = likes + dislikes + supplements
-            html += f"""
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 12px; border: 1px solid #ddd;">{term}</td>
-                    <td style="padding: 12px; text-align: center; border: 1px solid #ddd;">{likes}</td>
-                    <td style="padding: 12px; text-align: center; border: 1px solid #ddd;">{dislikes}</td>
-                    <td style="padding: 12px; text-align: center; border: 1px solid #ddd;">{supplements}</td>
-                    <td style="padding: 12px; text-align: center; font-weight: bold; border: 1px solid #ddd;">{total}</td>
-                </tr>
-            """
-        
-        html += """
-                </tbody>
-            </table>
-        </div>
-        """
-        
-        return html
-        
-    except Exception as e:
-        return f"<div style='padding: 20px; color: red;'>❌ 오류 발생: {str(e)}</div>"
-
-def get_supplement_suggestions():
-    """사용자 보충 의견 조회"""
-    import os
-    import psycopg2
-    
-    try:
-        conn = psycopg2.connect(os.environ['DATABASE_URL'])
-        cur = conn.cursor()
-        
-        cur.execute("""
-            SELECT id, term, supplement_text, created_at
-            FROM feedback
-            WHERE feedback_type = 'supplement' AND supplement_text IS NOT NULL
-            ORDER BY created_at DESC
-        """)
-        
-        results = cur.fetchall()
-        cur.close()
-        conn.close()
-        
-        if not results:
-            return "<div style='padding: 20px; text-align: center;'>보충 의견이 없습니다.</div>"
-        
-        html = """
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; background: white;">
-                <thead>
-                    <tr style="background: #EF4444; color: white;">
-                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd; width: 15%;">용어</th>
-                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd; width: 35%;">현재 설명</th>
-                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd; width: 35%;">보충 의견</th>
-                        <th style="padding: 12px; text-align: center; border: 1px solid #ddd; width: 15%;">등록일시</th>
-                    </tr>
-                </thead>
-                <tbody>
-        """
-        
-        for feedback_id, term, supplement_text, created_at in results:
-            # 현재 설명 가져오기
-            q_key = normalize_search_key(term)
-            current_desc = ""
-            if q_key in term_index:
-                current_desc = term_index[q_key][0]["desc"][:100] + "..." if len(term_index[q_key][0]["desc"]) > 100 else term_index[q_key][0]["desc"]
-            
-            html += f"""
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold;">{term}</td>
-                    <td style="padding: 12px; border: 1px solid #ddd; font-size: 13px;">{current_desc}</td>
-                    <td style="padding: 12px; border: 1px solid #ddd; font-size: 13px; background: #FEF3C7;">{supplement_text}</td>
-                    <td style="padding: 12px; text-align: center; border: 1px solid #ddd; font-size: 12px;">{created_at.strftime('%Y-%m-%d %H:%M') if created_at else 'N/A'}</td>
-                </tr>
-            """
-        
-        html += """
-                </tbody>
-            </table>
-        </div>
-        """
-        
-        return html
-        
-    except Exception as e:
-        return f"<div style='padding: 20px; color: red;'>❌ 오류 발생: {str(e)}</div>"
-
-def update_term_description(term_name, new_description):
-    """용어 설명 업데이트"""
-    global term_index, df_std, ALL_TERMS
-    
-    if not term_name or not new_description:
-        return "❌ 용어명과 새로운 설명을 모두 입력해주세요."
-    
-    q_key = normalize_search_key(term_name)
-    
-    if q_key not in term_index:
-        return f"❌ '{term_name}' 용어를 찾을 수 없습니다."
-    
-    try:
-        # term_index 업데이트
-        for entry in term_index[q_key]:
-            if entry["term"] == term_name:
-                entry["desc"] = new_description
-                break
-        
-        # df_std 업데이트
-        if df_std is not None:
-            df_std.loc[df_std["용어"] == term_name, "설명"] = new_description
-            
-            # default_glossary.xlsx 파일 업데이트하여 영구 저장
-            try:
-                import os
-                default_path = "default_glossary.xlsx"
-                df_std.to_excel(default_path, index=False, header=True)
-            except Exception as save_err:
-                print(f"Warning: 파일 저장 실패: {save_err}")
-        
-        return f"✅ '{term_name}' 용어의 설명이 업데이트되었습니다!"
-        
-    except Exception as e:
-        return f"❌ 업데이트 중 오류 발생: {str(e)}"
-
-def add_terms_from_excel(file_obj):
-    """엑셀 파일에서 용어 추가 (중복 제거)"""
-    global term_index, df_std, CATEGORIES, ALL_TERMS
-    
-    if file_obj is None:
-        return "❌ 엑셀 파일을 업로드해주세요."
-    
-    try:
-        # 기존 용어 키 목록
-        existing_keys = set(term_index.keys())
-        
-        # 새 파일 읽기
-        if hasattr(file_obj, 'path'):
-            with open(file_obj.path, 'rb') as f:
-                excel_bytes = io.BytesIO(f.read())
-        elif isinstance(file_obj, str):
-            with open(file_obj, 'rb') as f:
-                excel_bytes = io.BytesIO(f.read())
-        else:
-            excel_bytes = io.BytesIO(file_obj)
-        
-        # 임시 인덱스에 새 용어 저장
-        temp_index = {}
-        xls = pd.ExcelFile(excel_bytes)
-        
-        for sheet in xls.sheet_names:
-            df = pd.read_excel(xls, sheet_name=sheet, header=None, dtype=str)
-            df = df.where(pd.notnull(df), "")
-            
-            def looks_like_main_pattern(df):
-                if df.shape[1] < 3:
-                    return False
-                sample = df[[1,2]].head(30).values.tolist()
-                cnt = 0
-                for t, d in sample:
-                    t, d = _safe_str(t), _safe_str(d)
-                    if t and d and len(d) >= max(20, len(t) + 5):
-                        cnt += 1
-                return cnt >= max(3, len(sample)//5)
-            
-            if df.shape[1] >= 3 and looks_like_main_pattern(df):
-                for _, row in df.iterrows():
-                    cat = _safe_str(row.iloc[0])
-                    term = _safe_str(row.iloc[1])
-                    desc = _safe_str(row.iloc[2])
-                    if term and desc:
-                        k = normalize_search_key(term)
-                        # 중복 체크
-                        if k not in existing_keys:
-                            temp_index.setdefault(k, []).append({
-                                "term": term,
-                                "desc": desc,
-                                "cat": cat or ""
-                            })
-        
-        if not temp_index:
-            return "ℹ️ 추가할 새로운 용어가 없습니다. (모두 중복이거나 형식 오류)"
-        
-        # 중복이 아닌 용어만 term_index에 추가
-        for k, entries in temp_index.items():
-            if k not in term_index:
-                term_index[k] = entries
-        
-        # DataFrame 재구성
-        all_data = []
-        for entries in term_index.values():
-            for e in entries:
-                all_data.append({
-                    "분류": e["cat"],
-                    "용어": e["term"],
-                    "설명": e["desc"]
-                })
-        
-        df_std = pd.DataFrame(all_data)
-        CATEGORIES = sorted([c for c in df_std["분류"].unique() if str(c).strip()])
-        ALL_TERMS = sorted(df_std["용어"].unique().tolist())
-        
-        # default_glossary.xlsx 파일 업데이트하여 영구 저장
-        try:
-            import os
-            default_path = "default_glossary.xlsx"
-            df_std.to_excel(default_path, index=False, header=True)
-        except Exception as save_err:
-            print(f"Warning: 파일 저장 실패: {save_err}")
-        
-        added_count = len(temp_index)
-        return f"✅ {added_count}개의 새로운 용어가 추가되었습니다!\n📚 전체 용어 수: {len(term_index)}개"
-        
-    except Exception as e:
-        return f"❌ 파일 처리 중 오류 발생: {str(e)}"
-
-def show_admin_login():
-    """관리자 로그인 화면 표시"""
-    return (
-        gr.update(visible=False),  # main_ui
-        gr.update(visible=True),   # admin_login
-        gr.update(visible=False)   # admin_page
-    )
-
-def back_to_main():
-    """메인 페이지로 돌아가기"""
-    return (
-        gr.update(visible=True),   # main_ui
-        gr.update(visible=False),  # admin_login
-        gr.update(visible=False)   # admin_page
-    )
-
-# ===== 9) UI 스타일 정의 =====
+# ===== 8) UI 스타일 정의 =====
 CSS = """
 /* 전체 배경: 분홍에서 라일락으로 그라데이션 */
 .gradio-container {
@@ -1467,44 +1171,6 @@ button[aria-label="copy"],
   opacity: 0 !important;
   pointer-events: none !important;
 }
-
-/* 관리자 페이지 진입 버튼 */
-button.admin-enter-btn {
-  background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%) !important;
-  color: white !important;
-  border-radius: 32px !important;
-  padding: 14px 24px !important;
-  font-size: 15px !important;
-  font-weight: 600 !important;
-  border: none !important;
-  margin-top: 24px !important;
-  width: 100% !important;
-  transition: all 0.3s ease !important;
-}
-
-button.admin-enter-btn:hover {
-  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%) !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3) !important;
-}
-
-/* 돌아가기 버튼 */
-button.back-btn {
-  background: #6B7280 !important;
-  color: white !important;
-  border-radius: 24px !important;
-  padding: 10px 20px !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  border: none !important;
-  margin-bottom: 20px !important;
-  transition: all 0.2s ease !important;
-}
-
-button.back-btn:hover {
-  background: #4B5563 !important;
-  transform: translateX(-4px) !important;
-}
 """
 
 JAVASCRIPT = """
@@ -1587,26 +1253,15 @@ function isFavorite(term) {
 
 // 별 클릭 핸들러 함수 - localStorage 기반
 window.toggleStar = function(term, element) {
-    console.log('toggleStar called for term:', term);
-    
     // localStorage에서 토글
     const isFav = toggleFavorite(term);
-    console.log('Is favorite now:', isFav);
     
     // UI 업데이트
     element.textContent = isFav ? '⭐' : '☆';
     
-    // 모든 동일한 용어의 별 아이콘도 업데이트
-    document.querySelectorAll('.star-toggle').forEach(star => {
-        if (star.getAttribute('data-term') === term) {
-            star.textContent = isFav ? '⭐' : '☆';
-        }
-    });
-    
     // 현재 보고 있는 페이지가 즐겨찾기 페이지라면 새로고침
     const favoritesGrid = document.querySelector('#favorites_grid');
     if (favoritesGrid && favoritesGrid.style.display !== 'none') {
-        console.log('Updating favorites display');
         updateFavoritesDisplay();
     }
 }
@@ -1627,10 +1282,7 @@ function updateAllStars() {
 // 즐겨찾기 목록 표시 업데이트
 function updateFavoritesDisplay() {
     const favorites = getFavorites();
-    console.log('updateFavoritesDisplay - favorites:', favorites);
-    
     const displayElement = document.querySelector('#favorites_list_display');
-    console.log('displayElement found:', !!displayElement);
     
     if (!displayElement) return;
     
@@ -1645,9 +1297,6 @@ function updateFavoritesDisplay() {
     const hiddenButton = document.querySelector('#favorites_loader_btn button') || 
                         document.querySelector('#favorites_loader_btn');
     
-    console.log('hiddenInput found:', !!hiddenInput);
-    console.log('hiddenButton found:', !!hiddenButton);
-    
     if (hiddenInput && hiddenButton) {
         hiddenInput.value = JSON.stringify(favorites);
         hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1660,9 +1309,13 @@ const observer = new MutationObserver((mutations) => {
     updateAllStars();
     
     // 즐겨찾기 그리드가 표시되면 자동으로 로드
-    const displayElement = document.querySelector('#favorites_list_display');
-    if (displayElement && displayElement.innerHTML.includes('로딩 중')) {
-        updateFavoritesDisplay();
+    const favoritesGrid = document.querySelector('#favorites_grid');
+    if (favoritesGrid && favoritesGrid.style.display !== 'none') {
+        // 이미 로딩된 상태가 아니라면 로드
+        const displayElement = document.querySelector('#favorites_list_display');
+        if (displayElement && displayElement.innerHTML.includes('로딩 중')) {
+            updateFavoritesDisplay();
+        }
     }
 });
 
@@ -1869,123 +1522,41 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                     elem_classes="term-list-scroll"
                 )
             
-            # 관리자 페이지 진입 버튼 (하단)
-            gr.Markdown("<div style='height: 40px;'></div>")
-            admin_enter_btn = gr.Button(
-                "🔑 관리자 페이지",
-                elem_classes="admin-enter-btn"
-            )
-    
-    # ===== Hidden components (항상 DOM에 존재) =====
-    # Hidden components for star toggle
-    with gr.Row(visible=True, elem_classes="hidden-components", elem_id="star-controls"):
-        hidden_star_term = gr.Textbox(
-            value="",
-            elem_id="hidden_star_term",
-            container=False,
-            show_label=False,
-            scale=0,
-            min_width=1
-        )
-        hidden_star_btn = gr.Button(
-            "Toggle",
-            elem_id="hidden_star_btn",
-            size="sm",
-            scale=0,
-            min_width=1
-        )
-    
-    # Hidden components for favorites loader
-    with gr.Row(visible=True, elem_classes="hidden-components", elem_id="favorites-loader"):
-        favorites_loader_input = gr.Textbox(
-            value="",
-            elem_id="favorites_loader_input",
-            container=False,
-            show_label=False,
-            scale=0,
-            min_width=1
-        )
-        favorites_loader_btn = gr.Button(
-            "Load",
-            elem_id="favorites_loader_btn",
-            size="sm",
-            scale=0,
-            min_width=1
-        )
-    
-    # ===== 관리자 페이지 UI =====
-    # 관리자 로그인 화면
-    admin_login = gr.Column(visible=False)
-    
-    with admin_login:
-        with gr.Column(elem_classes="main-container"):
-            gr.Markdown("## 🔐 관리자 로그인")
-            gr.Markdown("관리자 비밀번호를 입력해주세요.")
-            
-            admin_password_input = gr.Textbox(
-                label="비밀번호",
-                type="password",
-                placeholder="비밀번호를 입력하세요"
-            )
-            admin_password_error = gr.Markdown("")
-            
-            with gr.Row():
-                admin_login_btn = gr.Button("로그인", variant="primary")
-                admin_cancel_btn = gr.Button("취소")
-    
-    # 관리자 페이지
-    admin_page = gr.Column(visible=False)
-    
-    with admin_page:
-        with gr.Column(elem_classes="main-container"):
-            gr.Markdown("# 🔑 관리자 페이지")
-            
-            admin_back_btn = gr.Button("← 메인 페이지로 돌아가기", elem_classes="back-btn")
-            
-            gr.Markdown("---")
-            
-            # 피드백 통계 섹션
-            gr.Markdown("## 📊 피드백 통계")
-            gr.Markdown("사용자들이 남긴 좋아요/싫어요/보충 피드백을 한눈에 확인하세요.")
-            
-            refresh_stats_btn = gr.Button("🔄 통계 새로고침", size="sm")
-            feedback_stats_display = gr.HTML("")
-            
-            gr.Markdown("---")
-            
-            # 보충 의견 관리 섹션
-            gr.Markdown("## 📝 사용자 보충 의견 관리")
-            gr.Markdown("사용자들이 제안한 용어 설명 보충 내용을 검토하고 반영하세요.")
-            
-            refresh_supplements_btn = gr.Button("🔄 보충 의견 새로고침", size="sm")
-            supplements_display = gr.HTML("")
-            
-            gr.Markdown("### 용어 설명 업데이트")
-            with gr.Row():
-                update_term_name = gr.Textbox(
-                    label="용어명",
-                    placeholder="업데이트할 용어명을 입력하세요"
+            # Hidden components for star toggle
+            with gr.Row(visible=True, elem_classes="hidden-components", elem_id="star-controls"):
+                hidden_star_term = gr.Textbox(
+                    value="",
+                    elem_id="hidden_star_term",
+                    container=False,
+                    show_label=False,
+                    scale=0,
+                    min_width=1
                 )
-                update_description = gr.Textbox(
-                    label="새로운 설명",
-                    placeholder="새로운 설명을 입력하세요",
-                    lines=3
+                hidden_star_btn = gr.Button(
+                    "Toggle",
+                    elem_id="hidden_star_btn",
+                    size="sm",
+                    scale=0,
+                    min_width=1
                 )
             
-            update_term_btn = gr.Button("✏️ 설명 업데이트", variant="primary")
-            update_status = gr.Markdown("")
-            
-            gr.Markdown("---")
-            
-            # 용어 추가 섹션
-            gr.Markdown("## ➕ 새 용어 추가")
-            gr.Markdown("엑셀 파일을 업로드하여 새로운 용어를 추가하세요. 기존 용어와 중복되는 항목은 자동으로 제거됩니다.")
-            
-            admin_file_upload = gr.File(
-                label="📁 엑셀 파일 업로드 (.xlsx, .xls)",
-                file_types=[".xlsx", ".xls"]
-            )
-            add_terms_status = gr.Markdown("")
+            # Hidden components for favorites loader
+            with gr.Row(visible=True, elem_classes="hidden-components", elem_id="favorites-loader"):
+                favorites_loader_input = gr.Textbox(
+                    value="",
+                    elem_id="favorites_loader_input",
+                    container=False,
+                    show_label=False,
+                    scale=0,
+                    min_width=1
+                )
+                favorites_loader_btn = gr.Button(
+                    "Load",
+                    elem_id="favorites_loader_btn",
+                    size="sm",
+                    scale=0,
+                    min_width=1
+                )
     
     # ===== 이벤트 바인딩 =====
     
@@ -2174,7 +1745,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
             gr.update(visible=False),  # category_grid
             gr.update(visible=False),  # alphabet_grid
             gr.update(visible=True),   # favorites_grid
-            gr.update(value='<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 로딩 중...</div>', visible=True)  # favorites_list_display
+            '<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 로딩 중...</div>'  # favorites_list_display
         )
     
     # favorites_loader 이벤트 (localStorage에서 받은 데이터로 HTML 생성)
@@ -2188,59 +1759,6 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
         fn=show_favorites_grid,
         inputs=[],
         outputs=[chat_area, category_grid, alphabet_grid, favorites_grid, favorites_list_display]
-    )
-    
-    # ===== 관리자 페이지 이벤트 바인딩 =====
-    
-    # 관리자 페이지 진입
-    admin_enter_btn.click(
-        fn=show_admin_login,
-        outputs=[main_ui, admin_login, admin_page]
-    )
-    
-    # 관리자 로그인
-    admin_login_btn.click(
-        fn=verify_admin_password,
-        inputs=[admin_password_input],
-        outputs=[main_ui, admin_login, admin_page, admin_password_error]
-    )
-    
-    # 관리자 로그인 취소
-    admin_cancel_btn.click(
-        fn=back_to_main,
-        outputs=[main_ui, admin_login, admin_page]
-    )
-    
-    # 관리자 페이지에서 메인으로 돌아가기
-    admin_back_btn.click(
-        fn=back_to_main,
-        outputs=[main_ui, admin_login, admin_page]
-    )
-    
-    # 피드백 통계 새로고침
-    refresh_stats_btn.click(
-        fn=get_feedback_stats,
-        outputs=[feedback_stats_display]
-    )
-    
-    # 보충 의견 새로고침
-    refresh_supplements_btn.click(
-        fn=get_supplement_suggestions,
-        outputs=[supplements_display]
-    )
-    
-    # 용어 설명 업데이트
-    update_term_btn.click(
-        fn=update_term_description,
-        inputs=[update_term_name, update_description],
-        outputs=[update_status]
-    )
-    
-    # 용어 추가 (엑셀 업로드)
-    admin_file_upload.change(
-        fn=add_terms_from_excel,
-        inputs=[admin_file_upload],
-        outputs=[add_terms_status]
     )
 
 # 앱 실행
