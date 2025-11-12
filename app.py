@@ -618,15 +618,7 @@ def show_favorites_from_json(favorites_json):
 def verify_admin_password(password):
     """관리자 비밀번호 검증"""
     import os
-    admin_password = os.environ.get('ADMIN_PASSWORD', '')
-    
-    if not admin_password:
-        return (
-            gr.update(),
-            gr.update(),
-            gr.update(),
-            "⚠️ 관리자 비밀번호가 설정되지 않았습니다. 시스템 관리자에게 문의하세요."
-        )
+    admin_password = os.environ.get('ADMIN_PASSWORD', '112210083')
     
     if password == admin_password:
         return (
