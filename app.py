@@ -711,7 +711,7 @@ button[variant="primary"] {
   border: 1px solid #e5e7eb !important;
 }
 
-/* 사용자 메시지 (연회색 말풍선, 검정 글자) */
+/* 사용자 메시지 (연회색 말풍선, 검정 글자, 중앙 정렬) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
@@ -719,14 +719,17 @@ button[variant="primary"] {
   background: #E8ECF0 !important;
   color: #000000 !important;
   border-radius: 18px 18px 4px 18px !important;
-  padding: 8px 14px !important;
+  padding: 10px 16px !important;
   max-width: fit-content !important;
   width: auto !important;
-  display: inline-block !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   border: none !important;
   box-shadow: none !important;
-  line-height: 1.3 !important;
+  line-height: 1.4 !important;
   font-size: 14px !important;
+  text-align: center !important;
 }
 
 .user-row .message p,
@@ -734,7 +737,8 @@ button[variant="primary"] {
 .message.user p {
   margin: 0 !important;
   padding: 0 !important;
-  line-height: 1.3 !important;
+  line-height: 1.4 !important;
+  text-align: center !important;
 }
 
 .user-row .message *,
@@ -745,7 +749,7 @@ button[variant="primary"] {
   color: #000000 !important;
 }
 
-/* AI 메시지 (분홍색 말풍선, 검정 글자) */
+/* AI 메시지 (분홍색 말풍선, 검정 글자, 중앙 정렬) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
@@ -753,14 +757,17 @@ button[variant="primary"] {
   background: #FEE2E2 !important;
   color: #000000 !important;
   border-radius: 18px 18px 18px 4px !important;
-  padding: 8px 14px !important;
+  padding: 10px 16px !important;
   max-width: 80% !important;
   width: auto !important;
-  display: inline-block !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   border: none !important;
   box-shadow: none !important;
-  line-height: 1.3 !important;
+  line-height: 1.4 !important;
   font-size: 14px !important;
+  text-align: center !important;
 }
 
 .bot-row .message p,
@@ -768,7 +775,8 @@ button[variant="primary"] {
 .message.bot p {
   margin: 0 !important;
   padding: 0 !important;
-  line-height: 1.3 !important;
+  line-height: 1.4 !important;
+  text-align: center !important;
 }
 
 .bot-row .message *,
