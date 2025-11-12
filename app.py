@@ -472,29 +472,35 @@ CSS = """
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* 사이드바 스타일 */
-.sidebar-panel {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 10px 40px rgba(2, 8, 23, 0.08);
-  height: 100%;
-}
-
+/* 로고 타이틀 */
 .logo-title {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 900;
   color: #0B0B0C;
-  margin: 16px 0;
+  margin: 0 0 20px 0;
   letter-spacing: -0.5px;
+  text-align: left;
 }
 
-/* 메인 컨텐츠 */
-.main-panel {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
-  padding: 28px;
-  box-shadow: 0 10px 40px rgba(2, 8, 23, 0.08);
+/* 사이드바 섹션 */
+.sidebar-section {
+  margin: 16px 0 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* 메인 타이틀 */
+.main-title h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0B0B0C;
+  margin: 0;
+}
+
+/* 히스토리 챗봇 */
+.history-chat {
+  font-size: 13px;
 }
 
 /* 버튼 스타일 */
@@ -550,6 +556,21 @@ button.star-btn {
   border-radius: 10px !important;
   font-size: 14px !important;
   height: 38px !important;
+}
+
+button.fav-btn-top {
+  background: #FFFBEB !important;
+  color: #F59E0B !important;
+  border: 1px solid #FDE68A !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  padding: 8px 16px !important;
+  font-weight: 600 !important;
+}
+
+button.fav-btn-top:hover {
+  background: #FEF3C7 !important;
+  border-color: #FCD34D !important;
 }
 
 /* 입력창 */
@@ -638,56 +659,55 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     sidebar_ui = gr.Column(visible=False)
     
     with gr.Row():
-        # 좌측 사이드바
+        # 좌측 사이드바 (고정 너비)
         with sidebar_ui:
-            with gr.Column(scale=3):
-                gr.Markdown("### COSWORD")
+            with gr.Column(scale=2, min_width=280):
+                gr.HTML('<div class="logo-title">COSWORD</div>')
                 
                 # New Chat 버튼
                 new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
                 
-                gr.Markdown("---")
-                gr.Markdown("**Your conversations**")
+                gr.Markdown("**Your conversations**", elem_classes="sidebar-section")
                 
-                # 대화 히스토리 (챗봇으로 표시)
+                # 대화 히스토리
                 history_display = gr.Chatbot(
                     label=None,
-                    height=180,
+                    height=200,
                     show_label=False,
-                    type="messages"
+                    type="messages",
+                    elem_classes="history-chat"
                 )
                 
-                gr.Markdown("---")
-                
-                # 네비게이션 버튼
-                gr.Markdown("**탐색 메뉴**")
-                
+                # 네비게이션 버튼들
                 category_nav_btn = gr.Button(
-                    "🔎 직무분야별 실무용어 학습하기",
+                    "직무분야별 실무용어 학습하기",
                     elem_classes="nav-btn"
                 )
                 
                 alphabet_nav_btn = gr.Button(
-                    "🗂 알파벳·가나다순 실무용어 학습하기",
+                    "알파벳·가나다순 실무용어 학습하기",
                     elem_classes="nav-btn"
-                )
-                
-                gr.Markdown("---")
-                
-                fav_view_btn = gr.Button(
-                    "⭐ 나만의 용어집",
-                    elem_classes="fav-btn"
                 )
         
         # 우측 메인 영역
         with main_ui:
-            with gr.Column(scale=7):
+            with gr.Column(scale=5):
+                # 헤더 (나의 용어집 버튼 포함)
+                with gr.Row():
+                    gr.Markdown("## COSWORD에게 물어보기", elem_classes="main-title")
+                    fav_view_btn = gr.Button(
+                        "📑 나의 용어집",
+                        elem_classes="fav-btn-top",
+                        size="sm"
+                    )
+                
                 # 챗봇 영역
                 chatbot = gr.Chatbot(
-                    label="COSWORD에게 물어보기",
-                    height=450,
+                    label=None,
+                    height=400,
                     show_copy_button=True,
-                    type="messages"
+                    type="messages",
+                    show_label=False
                 )
                 
                 # 입력창
@@ -705,29 +725,43 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                 with gr.Row(visible=False) as feedback_row:
                     like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
                     dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
-                    supplement_btn = gr.Button("📝 설명 보충하기", size="sm", scale=1)
-                    star_toggle_btn = gr.Button("⭐ 용어 저장하기", size="sm", scale=1)
+                    supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
+                    star_toggle_btn = gr.Button("⭐ 나의 용어 저장", size="sm", scale=1)
                 
                 # 피드백 상태 메시지
                 feedback_status = gr.Markdown("")
                 
-                gr.Markdown("---")
+                # 직무분야별 버튼 그리드 (3x3)
+                with gr.Column(visible=False) as category_grid:
+                    gr.Markdown("### 직무분야별 실무용어")
+                    with gr.Row():
+                        cat_btn_1 = gr.Button("R&I", scale=1)
+                        cat_btn_2 = gr.Button("생산", scale=1)
+                        cat_btn_3 = gr.Button("품질", scale=1)
+                    with gr.Row():
+                        cat_btn_4 = gr.Button("구매/수출/수입", scale=1)
+                        cat_btn_5 = gr.Button("영업/마케팅/트렌드", scale=1)
+                        cat_btn_6 = gr.Button("디자인", scale=1)
+                    with gr.Row():
+                        cat_btn_7 = gr.Button("IT", scale=1)
+                        cat_btn_8 = gr.Button("경영관리", scale=1)
+                        cat_btn_9 = gr.Button("HR", scale=1)
                 
-                # 직무분야별 선택
-                category_dropdown = gr.Dropdown(
-                    choices=[],
-                    label="🔎 직무분야 선택",
-                    visible=False,
-                    elem_classes="category-select"
-                )
-                
-                # 알파벳·가나다순 선택
-                alphabet_dropdown = gr.Dropdown(
-                    choices=["1-9", "A-Z", "ㄱ-ㄴ", "ㄷ-ㄹ", "ㅁ-ㅂ", "ㅅ-ㅇ", "ㅈ-ㅊ", "ㅋ-ㅌ", "ㅍ-ㅎ"],
-                    label="🗂 알파벳·가나다순 선택",
-                    visible=False,
-                    elem_classes="alphabet-select"
-                )
+                # 알파벳·가나다순 버튼 그리드 (3x3)
+                with gr.Column(visible=False) as alphabet_grid:
+                    gr.Markdown("### 알파벳·가나다순 정렬")
+                    with gr.Row():
+                        alpha_btn_1 = gr.Button("1-9", scale=1)
+                        alpha_btn_2 = gr.Button("A-Z", scale=1)
+                        alpha_btn_3 = gr.Button("ㄱ-ㄴ", scale=1)
+                    with gr.Row():
+                        alpha_btn_4 = gr.Button("ㄷ-ㄹ", scale=1)
+                        alpha_btn_5 = gr.Button("ㅁ-ㅂ", scale=1)
+                        alpha_btn_6 = gr.Button("ㅅ-ㅇ", scale=1)
+                    with gr.Row():
+                        alpha_btn_7 = gr.Button("ㅈ-ㅊ", scale=1)
+                        alpha_btn_8 = gr.Button("ㅋ-ㅌ", scale=1)
+                        alpha_btn_9 = gr.Button("ㅍ-ㅎ", scale=1)
     
     # ===== 이벤트 바인딩 =====
     
@@ -787,43 +821,57 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
         outputs=[feedback_status]
     )
     
-    # 직무분야 네비게이션
+    # 직무분야 네비게이션 (그리드 토글)
+    def toggle_category_grid(current_visible):
+        """카테고리 그리드 토글"""
+        return gr.update(visible=not current_visible), gr.update(visible=False), not current_visible
+    
     category_nav_btn.click(
-        fn=show_category_buttons,
-        outputs=[category_dropdown]
-    ).then(
-        fn=lambda: gr.update(visible=False),
-        outputs=[alphabet_dropdown]
+        fn=toggle_category_grid,
+        inputs=[gr.State(False)],
+        outputs=[category_grid, alphabet_grid, gr.State()]
     )
     
-    category_dropdown.change(
-        fn=filter_by_category,
-        inputs=[category_dropdown, chatbot],
-        outputs=[chatbot, user_input]
-    ).then(
-        fn=lambda c: c[-5:] if len(c) > 5 else c,
-        inputs=[chatbot],
-        outputs=[history_display]
-    )
+    # 카테고리 버튼 클릭 이벤트 (9개)
+    cat_buttons = [cat_btn_1, cat_btn_2, cat_btn_3, cat_btn_4, cat_btn_5, cat_btn_6, cat_btn_7, cat_btn_8, cat_btn_9]
+    cat_labels = ["R&I", "생산", "품질", "구매/수출/수입", "영업/마케팅/트렌드", "디자인", "IT", "경영관리", "HR"]
     
-    # 알파벳·가나다순 네비게이션
+    for btn, label in zip(cat_buttons, cat_labels):
+        btn.click(
+            fn=lambda c, l=label: filter_by_category(l, c),
+            inputs=[chatbot],
+            outputs=[chatbot, user_input]
+        ).then(
+            fn=lambda c: c[-5:] if len(c) > 5 else c,
+            inputs=[chatbot],
+            outputs=[history_display]
+        )
+    
+    # 알파벳·가나다순 네비게이션 (그리드 토글)
+    def toggle_alphabet_grid(current_visible):
+        """알파벳 그리드 토글"""
+        return gr.update(visible=False), gr.update(visible=not current_visible), not current_visible
+    
     alphabet_nav_btn.click(
-        fn=lambda: gr.update(visible=True),
-        outputs=[alphabet_dropdown]
-    ).then(
-        fn=lambda: gr.update(visible=False),
-        outputs=[category_dropdown]
+        fn=toggle_alphabet_grid,
+        inputs=[gr.State(False)],
+        outputs=[category_grid, alphabet_grid, gr.State()]
     )
     
-    alphabet_dropdown.change(
-        fn=filter_by_alphabet,
-        inputs=[alphabet_dropdown, chatbot],
-        outputs=[chatbot, user_input]
-    ).then(
-        fn=lambda c: c[-5:] if len(c) > 5 else c,
-        inputs=[chatbot],
-        outputs=[history_display]
-    )
+    # 알파벳 버튼 클릭 이벤트 (9개)
+    alpha_buttons = [alpha_btn_1, alpha_btn_2, alpha_btn_3, alpha_btn_4, alpha_btn_5, alpha_btn_6, alpha_btn_7, alpha_btn_8, alpha_btn_9]
+    alpha_labels = ["1-9", "A-Z", "ㄱ-ㄴ", "ㄷ-ㄹ", "ㅁ-ㅂ", "ㅅ-ㅇ", "ㅈ-ㅊ", "ㅋ-ㅌ", "ㅍ-ㅎ"]
+    
+    for btn, label in zip(alpha_buttons, alpha_labels):
+        btn.click(
+            fn=lambda c, l=label: filter_by_alphabet(l, c),
+            inputs=[chatbot],
+            outputs=[chatbot, user_input]
+        ).then(
+            fn=lambda c: c[-5:] if len(c) > 5 else c,
+            inputs=[chatbot],
+            outputs=[history_display]
+        )
     
     # 즐겨찾기 토글
     star_toggle_btn.click(
