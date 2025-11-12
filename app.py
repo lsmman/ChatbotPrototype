@@ -1103,27 +1103,55 @@ button[aria-label="copy"],
 </style>
 
 <script>
-// 별 클릭 이벤트 처리
-document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('star-toggle')) {
-        const term = e.target.getAttribute('data-term');
-        if (term) {
-            // Hidden input에 용어명 설정
-            const hiddenInput = document.querySelector('#hidden_star_term input');
-            if (hiddenInput) {
-                hiddenInput.value = term;
-                hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+// 별 클릭 이벤트 처리 (이벤트 위임 사용)
+function setupStarClickHandlers() {
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('star-toggle')) {
+            const term = e.target.getAttribute('data-term');
+            if (term) {
+                // 즉시 별 토글 (UI 피드백)
+                if (e.target.textContent === '☆') {
+                    e.target.textContent = '⭐';
+                } else {
+                    e.target.textContent = '☆';
+                }
                 
-                // Hidden button 클릭
-                setTimeout(() => {
-                    const hiddenButton = document.querySelector('#hidden_star_btn');
-                    if (hiddenButton) {
-                        hiddenButton.click();
-                    }
-                }, 100);
+                // Hidden input에 용어명 설정
+                const hiddenInput = document.querySelector('#hidden_star_term input');
+                if (hiddenInput) {
+                    hiddenInput.value = term;
+                    // input 이벤트 트리거
+                    const event = new Event('input', { bubbles: true });
+                    hiddenInput.dispatchEvent(event);
+                    
+                    // Hidden button 클릭
+                    setTimeout(() => {
+                        const hiddenButton = document.querySelector('#hidden_star_btn');
+                        if (hiddenButton) {
+                            hiddenButton.click();
+                        }
+                    }, 50);
+                }
             }
         }
-    }
+    }, true); // capture phase에서 처리
+}
+
+// DOM 로드 시 설정
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupStarClickHandlers);
+} else {
+    setupStarClickHandlers();
+}
+
+// Gradio 페이지 업데이트 감지 및 재설정
+const observer = new MutationObserver(() => {
+    setupStarClickHandlers();
+});
+
+observer.observe(document.body, {
+    childList: true,
+    subtree: true
 });
 </script>
 """
