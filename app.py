@@ -809,11 +809,12 @@ button[variant="primary"]:hover {
 /* 피드백 버튼들 */
 button[size="sm"] {
   font-size: 13px !important;
-  padding: 8px 14px !important;
+  padding: 14px 18px !important;
   border-radius: 8px !important;
   background: white !important;
   border: 1px solid #D1D5DB !important;
   color: #000000 !important;
+  height: 44px !important;
 }
 
 button[size="sm"]:hover {
