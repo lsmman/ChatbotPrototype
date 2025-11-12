@@ -609,6 +609,8 @@ button.alphabet-img-btn:hover {
   border-radius: 8px !important;
   padding: 10px 12px !important;
   height: 44px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
 }
 
 /* 즐겨찾기 추가 버튼 (하얀색) */
