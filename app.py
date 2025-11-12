@@ -706,8 +706,47 @@ button[variant="primary"] {
 .chatbot {
   border-radius: 16px !important;
   background: white !important;
-  padding: 16px !important;
+  padding: 20px !important;
   border: 1px solid #e5e7eb !important;
+}
+
+/* 챗봇 말풍선 스타일 */
+.chatbot .message-row {
+  margin-bottom: 16px !important;
+}
+
+/* 사용자 메시지 (오른쪽) */
+.chatbot .message-row.user {
+  justify-content: flex-end !important;
+}
+
+.chatbot .message-row.user .message {
+  background: #F3F4F6 !important;
+  color: #1F2937 !important;
+  border-radius: 16px 16px 4px 16px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+}
+
+/* AI 메시지 (왼쪽) */
+.chatbot .message-row.bot {
+  justify-content: flex-start !important;
+}
+
+.chatbot .message-row.bot .message {
+  background: #FEE2E2 !important;
+  color: #1F2937 !important;
+  border-radius: 16px 16px 16px 4px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+}
+
+/* 아바타 이미지 스타일 */
+.chatbot .avatar-container img {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  object-fit: contain !important;
 }
 
 /* 그리드 버튼 (직무분야, 알파벳) */
@@ -828,7 +867,9 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     show_copy_button=True,
                     type="messages",
                     show_label=False,
-                    elem_classes="chatbot"
+                    elem_classes="chatbot",
+                    layout="bubble",
+                    avatar_images=(None, "cosword_logo.png")
                 )
                 
                 # ⑤ 입력창 "COSWORD에게 물어보기"
