@@ -800,7 +800,7 @@ button[variant="primary"]:hover {
 
 /* 피드백 버튼 영역 */
 .feedback-row {
-  background: #000000 !important;
+  background: #FFB6C1 !important;
   padding: 0 32px 20px 32px !important;
   margin: 0 !important;
 }
@@ -834,8 +834,8 @@ button[size="sm"]:hover {
 .chatbot .message-row,
 .chatbot [data-testid="chatbot"],
 [data-testid="chatbot"] {
-  background: #000000 !important;
-  background-color: #000000 !important;
+  background: #FFB6C1 !important;
+  background-color: #FFB6C1 !important;
 }
 
 .chatbot {
