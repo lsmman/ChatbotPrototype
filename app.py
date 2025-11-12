@@ -650,9 +650,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     # 헤더
     gr.HTML("""
         <div style="text-align: center; padding: 20px 0 10px 0;">
-            <h1 style="font-size: 42px; font-weight: 900; color: #0B0B0C; margin: 0; letter-spacing: -1px;">
-                COSWORD
-            </h1>
+            <img src="/file=cosword_logo.png" alt="COSWORD" style="height: 80px; margin-bottom: 10px;">
             <p style="color: #64748b; font-size: 15px; margin-top: 8px;">
                 실무 용어집 학습 챗봇 - 직무분야별 용어를 쉽게 찾아보세요
             </p>
@@ -676,7 +674,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
         # 좌측 사이드바 (고정 너비)
         with sidebar_ui:
             with gr.Column(scale=2, min_width=280):
-                gr.HTML('<div class="logo-title">COSWORD</div>')
+                gr.HTML('<img src="/file=cosword_logo.png" alt="COSWORD" style="width: 200px; margin-bottom: 20px;">')
                 
                 # New Chat 버튼
                 new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
