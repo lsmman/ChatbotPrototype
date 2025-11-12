@@ -1323,11 +1323,11 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     # 직무분야 네비게이션 (채팅창 숨기고 카테고리 그리드 표시)
     def show_category_grid():
         """채팅창 숨기고 카테고리 그리드 표시"""
-        return gr.update(visible=False), gr.update(visible=True), gr.update(visible=False)
+        return gr.update(visible=False), gr.update(visible=True), gr.update(visible=False), gr.update(visible=False)
     
     category_nav_btn.click(
         fn=show_category_grid,
-        outputs=[chat_area, category_grid, alphabet_grid]
+        outputs=[chat_area, category_grid, alphabet_grid, favorites_grid]
     )
     
     # 카테고리 버튼 클릭 이벤트 (9개)
@@ -1343,12 +1343,12 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     # 알파벳·가나다순 네비게이션 (그리드 토글)
     def toggle_alphabet_grid(current_visible):
         """알파벳 그리드 토글"""
-        return gr.update(visible=False), gr.update(visible=not current_visible), not current_visible
+        return gr.update(visible=False), gr.update(visible=not current_visible), gr.update(visible=False), not current_visible
     
     alphabet_nav_btn.click(
         fn=toggle_alphabet_grid,
         inputs=[gr.State(False)],
-        outputs=[category_grid, alphabet_grid, gr.State()]
+        outputs=[category_grid, alphabet_grid, favorites_grid, gr.State()]
     )
     
     # 알파벳 버튼 클릭 이벤트 (9개)
