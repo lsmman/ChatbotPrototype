@@ -1869,42 +1869,6 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                     elem_classes="term-list-scroll"
                 )
             
-            # Hidden components for star toggle
-            with gr.Row(visible=True, elem_classes="hidden-components", elem_id="star-controls"):
-                hidden_star_term = gr.Textbox(
-                    value="",
-                    elem_id="hidden_star_term",
-                    container=False,
-                    show_label=False,
-                    scale=0,
-                    min_width=1
-                )
-                hidden_star_btn = gr.Button(
-                    "Toggle",
-                    elem_id="hidden_star_btn",
-                    size="sm",
-                    scale=0,
-                    min_width=1
-                )
-            
-            # Hidden components for favorites loader
-            with gr.Row(visible=True, elem_classes="hidden-components", elem_id="favorites-loader"):
-                favorites_loader_input = gr.Textbox(
-                    value="",
-                    elem_id="favorites_loader_input",
-                    container=False,
-                    show_label=False,
-                    scale=0,
-                    min_width=1
-                )
-                favorites_loader_btn = gr.Button(
-                    "Load",
-                    elem_id="favorites_loader_btn",
-                    size="sm",
-                    scale=0,
-                    min_width=1
-                )
-            
             # 관리자 페이지 진입 버튼 (하단)
             gr.Markdown("<div style='height: 40px;'></div>")
             admin_enter_btn = gr.Button(
@@ -1912,6 +1876,44 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                 elem_classes="admin-enter-btn"
             )
     
+    # ===== Hidden components (항상 DOM에 존재) =====
+    # Hidden components for star toggle
+    with gr.Row(visible=True, elem_classes="hidden-components", elem_id="star-controls"):
+        hidden_star_term = gr.Textbox(
+            value="",
+            elem_id="hidden_star_term",
+            container=False,
+            show_label=False,
+            scale=0,
+            min_width=1
+        )
+        hidden_star_btn = gr.Button(
+            "Toggle",
+            elem_id="hidden_star_btn",
+            size="sm",
+            scale=0,
+            min_width=1
+        )
+    
+    # Hidden components for favorites loader
+    with gr.Row(visible=True, elem_classes="hidden-components", elem_id="favorites-loader"):
+        favorites_loader_input = gr.Textbox(
+            value="",
+            elem_id="favorites_loader_input",
+            container=False,
+            show_label=False,
+            scale=0,
+            min_width=1
+        )
+        favorites_loader_btn = gr.Button(
+            "Load",
+            elem_id="favorites_loader_btn",
+            size="sm",
+            scale=0,
+            min_width=1
+        )
+    
+    # ===== 관리자 페이지 UI =====
     # 관리자 로그인 화면
     admin_login = gr.Column(visible=False)
     
