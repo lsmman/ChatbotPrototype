@@ -466,156 +466,138 @@ def show_favorites(favorites, chat_history):
 
 # ===== 8) UI 스타일 정의 =====
 CSS = """
-/* 배경: 핑크 → 라일락 그라데이션 */
+/* 전체 배경: 분홍에서 라일락으로 그라데이션 */
 .gradio-container {
-  background: linear-gradient(180deg, #F9E7E7 0%, #F1EAFB 45%, #E9E8FD 100%) !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(135deg, #FFF1F2 0%, #F3E8FF 100%) !important;
+  font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif !important;
 }
 
-/* 로고 타이틀 */
-.logo-title {
-  font-size: 28px;
-  font-weight: 900;
-  color: #0B0B0C;
-  margin: 0 0 20px 0;
-  letter-spacing: -0.5px;
-  text-align: left;
+/* 사이드바 */
+.sidebar {
+  background: #FFFFFF !important;
+  border-radius: 24px !important;
+  padding: 28px !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
 }
 
-/* 사이드바 섹션 */
-.sidebar-section {
-  margin: 16px 0 8px 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #64748b;
-}
-
-/* 메인 타이틀 */
-.main-title h2 {
-  font-size: 24px;
-  font-weight: 700;
-  color: #0B0B0C;
-  margin: 0;
-}
-
-/* 히스토리 챗봇 */
-.history-chat {
-  font-size: 13px;
-}
-
-/* 로고 이미지 */
-.header-logo img {
-  display: block;
-  margin: 0 auto;
-  object-fit: contain;
+/* 사이드바 로고 */
+.sidebar-logo {
+  margin-bottom: 24px !important;
 }
 
 .sidebar-logo img {
-  object-fit: contain;
+  width: 100% !important;
+  max-width: 280px !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 0 auto !important;
 }
 
-.header-subtitle {
-  text-align: center;
-}
-
-/* 버튼 스타일 */
+/* New Chat 버튼 (검은색 둥근 버튼) */
 button.new-chat-btn {
-  background: #EF4444 !important;
+  background: #000000 !important;
   color: white !important;
-  border-radius: 12px !important;
-  height: 48px !important;
-  font-weight: 600 !important;
+  border-radius: 32px !important;
+  padding: 14px 24px !important;
   font-size: 15px !important;
+  font-weight: 600 !important;
   border: none !important;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
-  transition: all 0.2s ease !important;
+  margin-bottom: 28px !important;
+  width: 100% !important;
 }
 
 button.new-chat-btn:hover {
-  background: #DC2626 !important;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4) !important;
+  background: #1a1a1a !important;
 }
 
-button.nav-btn {
+/* 학습하기 버튼들 */
+button.learn-btn {
   background: white !important;
-  border: 1px solid #e5e7eb !important;
-  border-radius: 10px !important;
-  padding: 12px 16px !important;
-  text-align: left !important;
+  border: 2px solid #e5e7eb !important;
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  margin-bottom: 12px !important;
   font-size: 14px !important;
-  color: #334155 !important;
-  height: auto !important;
-  transition: all 0.2s ease !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+  width: 100% !important;
+  color: #1F2937 !important;
 }
 
-button.nav-btn:hover {
+button.learn-btn:hover {
   border-color: #EF4444 !important;
   background: #FEF2F2 !important;
-  transform: translateX(4px);
 }
 
-button.fav-btn {
-  background: #FEF2F2 !important;
-  color: #EF4444 !important;
-  border: 1px solid #FECACA !important;
-  border-radius: 10px !important;
-  font-size: 14px !important;
-  height: 42px !important;
+/* 북마크 버튼 (우측 상단) */
+button.bookmark-btn {
+  background: #000000 !important;
+  color: white !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  font-size: 20px !important;
+  min-width: 48px !important;
 }
 
-button.star-btn {
-  background: #FFFBEB !important;
-  color: #F59E0B !important;
-  border: 1px solid #FDE68A !important;
-  border-radius: 10px !important;
-  font-size: 14px !important;
-  height: 38px !important;
+button.bookmark-btn:hover {
+  background: #1a1a1a !important;
 }
 
-button.fav-btn-top {
-  background: #FFFBEB !important;
-  color: #F59E0B !important;
-  border: 1px solid #FDE68A !important;
-  border-radius: 10px !important;
-  font-size: 14px !important;
-  padding: 8px 16px !important;
-  font-weight: 600 !important;
-}
-
-button.fav-btn-top:hover {
-  background: #FEF3C7 !important;
-  border-color: #FCD34D !important;
+/* 메인 영역 */
+.main-area {
+  background: transparent !important;
 }
 
 /* 입력창 */
-.chat-input textarea {
-  border-radius: 16px !important;
-  border: 1px solid #e5e7eb !important;
-  padding: 14px 18px !important;
+.chat-input input {
+  border-radius: 24px !important;
+  border: 2px solid #e5e7eb !important;
+  padding: 16px 24px !important;
   font-size: 15px !important;
   background: white !important;
   color: #000000 !important;
 }
 
-.chat-input textarea:focus {
+.chat-input input:focus {
   border-color: #EF4444 !important;
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
 }
 
-/* 챗봇 메시지 */
+/* 전송 버튼 */
+button[variant="primary"] {
+  background: #EF4444 !important;
+  border-radius: 50% !important;
+  width: 52px !important;
+  height: 52px !important;
+  padding: 0 !important;
+  font-size: 20px !important;
+}
+
+/* 챗봇 */
 .chatbot {
   border-radius: 16px !important;
+  background: white !important;
+  padding: 16px !important;
   border: 1px solid #e5e7eb !important;
 }
 
-/* 드롭다운 */
-.category-select select,
-.alphabet-select select {
-  border-radius: 12px !important;
-  border: 1px solid #e5e7eb !important;
-  padding: 10px 14px !important;
+/* 그리드 버튼 (직무분야, 알파벳) */
+.category-grid button,
+.alphabet-grid button {
+  background: #F9FAFB !important;
+  color: #1F2937 !important;
+  border: 1px solid #E5E7EB !important;
+  padding: 12px !important;
   font-size: 14px !important;
+  font-weight: 500 !important;
+  border-radius: 10px !important;
+}
+
+.category-grid button:hover,
+.alphabet-grid button:hover {
+  background: #FECACA !important;
+  border-color: #EF4444 !important;
 }
 
 /* 스크롤바 */
@@ -656,27 +638,11 @@ def auto_load_default_file():
 # ===== 10) Gradio UI 구성 =====
 theme = gr.themes.Soft(primary_hue="red", neutral_hue="slate")
 
-with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=theme) as demo:
+with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     # 상태 관리
     chat_state = gr.State([])
     favorites_state = gr.State([])
     current_term_state = gr.State(None)
-    
-    # 헤더
-    with gr.Row():
-        with gr.Column(scale=1):
-            gr.Image(
-                "cosword_logo.png",
-                height=80,
-                show_label=False,
-                show_download_button=False,
-                container=False,
-                elem_classes="header-logo"
-            )
-    gr.Markdown(
-        "<p style='text-align: center; color: #64748b; font-size: 15px; margin-top: -10px;'>실무 용어집 학습 챗봇 - 직무분야별 용어를 쉽게 찾아보세요</p>",
-        elem_classes="header-subtitle"
-    )
     
     # 파일 업로드 (조건부 표시)
     with gr.Row(visible=True) as upload_section:
@@ -687,58 +653,70 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
             )
             upload_status = gr.Markdown("엑셀 파일을 업로드하면 용어 데이터베이스가 자동으로 구축됩니다.")
     
-    # 메인 레이아웃
+    # 메인 레이아웃 (사이드바 + 메인 영역)
     main_ui = gr.Column(visible=False)
     sidebar_ui = gr.Column(visible=False)
     
     with gr.Row():
-        # 좌측 사이드바 (고정 너비)
+        # 좌측 사이드바
         with sidebar_ui:
-            with gr.Column(scale=2, min_width=280):
+            with gr.Column(scale=2, min_width=350, elem_classes="sidebar"):
+                # ① COSWORD 로고
                 gr.Image(
                     "cosword_logo.png",
-                    width=200,
                     show_label=False,
                     show_download_button=False,
                     container=False,
                     elem_classes="sidebar-logo"
                 )
                 
-                # New Chat 버튼
+                # ② New Chat 버튼
                 new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
                 
-                gr.Markdown("**Your conversations**", elem_classes="sidebar-section")
+                # ③ 직무분야별 학습
+                with gr.Row():
+                    with gr.Column(scale=1, min_width=48):
+                        gr.Image(
+                            "search_icon.png",
+                            width=48,
+                            height=48,
+                            show_label=False,
+                            show_download_button=False,
+                            container=False
+                        )
+                    with gr.Column(scale=5):
+                        category_nav_btn = gr.Button(
+                            "직무분야별 실무용어 학습하기",
+                            elem_classes="learn-btn"
+                        )
                 
-                # 대화 히스토리
-                history_display = gr.Chatbot(
-                    label=None,
-                    height=200,
-                    show_label=False,
-                    type="messages",
-                    elem_classes="history-chat"
-                )
-                
-                # 네비게이션 버튼들
-                category_nav_btn = gr.Button(
-                    "직무분야별 실무용어 학습하기",
-                    elem_classes="nav-btn"
-                )
-                
-                alphabet_nav_btn = gr.Button(
-                    "알파벳·가나다순 실무용어 학습하기",
-                    elem_classes="nav-btn"
-                )
+                # ④ 알파벳·가나다순 학습
+                with gr.Row():
+                    with gr.Column(scale=1, min_width=48):
+                        gr.Image(
+                            "alphabet_icon.png",
+                            width=48,
+                            height=48,
+                            show_label=False,
+                            show_download_button=False,
+                            container=False
+                        )
+                    with gr.Column(scale=5):
+                        alphabet_nav_btn = gr.Button(
+                            "알파벳·가나다순 실무용어 학습하기",
+                            elem_classes="learn-btn"
+                        )
         
         # 우측 메인 영역
         with main_ui:
-            with gr.Column(scale=5):
-                # 헤더 (나의 용어집 버튼 포함)
+            with gr.Column(scale=5, elem_classes="main-area"):
+                # ⑥ 상단 북마크 버튼
                 with gr.Row():
-                    gr.Markdown("## COSWORD에게 물어보기", elem_classes="main-title")
+                    gr.Markdown("")
                     fav_view_btn = gr.Button(
-                        "📑 나의 용어집",
-                        elem_classes="fav-btn-top",
-                        size="sm"
+                        "⭐",
+                        elem_classes="bookmark-btn",
+                        scale=0
                     )
                 
                 # 챗봇 영역
@@ -750,16 +728,16 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                     show_label=False
                 )
                 
-                # 입력창
+                # ⑤ 입력창 "COSWORD에게 물어보기"
                 with gr.Row():
                     user_input = gr.Textbox(
-                        placeholder="궁금한 용어를 입력하세요... (예: Cheer-up 미팅)",
+                        placeholder="COSWORD에게 물어보기",
                         show_label=False,
                         container=False,
                         elem_classes="chat-input",
-                        scale=9
+                        scale=10
                     )
-                    send_btn = gr.Button("💬", scale=1, variant="primary")
+                    send_btn = gr.Button("💬", scale=0, variant="primary")
                 
                 # 피드백 버튼들 (답변 아래 표시)
                 with gr.Row(visible=False) as feedback_row:
@@ -823,20 +801,12 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
         fn=search_and_add_to_chat,
         inputs=[user_input, chatbot, favorites_state],
         outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
-    ).then(
-        fn=lambda c: c[-5:] if len(c) > 5 else c,
-        inputs=[chatbot],
-        outputs=[history_display]
     )
     
     user_input.submit(
         fn=search_and_add_to_chat,
         inputs=[user_input, chatbot, favorites_state],
         outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
-    ).then(
-        fn=lambda c: c[-5:] if len(c) > 5 else c,
-        inputs=[chatbot],
-        outputs=[history_display]
     )
     
     # New Chat
@@ -844,9 +814,6 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
         fn=new_chat,
         inputs=[chatbot],
         outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
-    ).then(
-        fn=lambda: [],
-        outputs=[history_display]
     )
     
     # 피드백 버튼들
@@ -887,10 +854,6 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
             fn=lambda c, l=label: filter_by_category(l, c),
             inputs=[chatbot],
             outputs=[chatbot, user_input]
-        ).then(
-            fn=lambda c: c[-5:] if len(c) > 5 else c,
-            inputs=[chatbot],
-            outputs=[history_display]
         )
     
     # 알파벳·가나다순 네비게이션 (그리드 토글)
@@ -913,10 +876,6 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
             fn=lambda c, l=label: filter_by_alphabet(l, c),
             inputs=[chatbot],
             outputs=[chatbot, user_input]
-        ).then(
-            fn=lambda c: c[-5:] if len(c) > 5 else c,
-            inputs=[chatbot],
-            outputs=[history_display]
         )
     
     # 즐겨찾기 토글
@@ -931,10 +890,6 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
         fn=show_favorites,
         inputs=[favorites_state, chatbot],
         outputs=[chatbot, user_input]
-    ).then(
-        fn=lambda c: c[-5:] if len(c) > 5 else c,
-        inputs=[chatbot],
-        outputs=[history_display]
     )
 
 # 앱 실행
