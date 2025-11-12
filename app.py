@@ -38,57 +38,59 @@ def hangul_to_english(text: str) -> str:
     한글을 영어 발음으로 변환 (로마자 표기법)
     예: "코인" -> "coin", "에어" -> "air"
     """
-    # 한글→자모 분해 후 영어 음소로 매핑
-    jamo_map = {
-        # 초성 (자음)
-        'ㄱ': 'g', 'ㄲ': 'kk', 'ㄴ': 'n', 'ㄷ': 'd', 'ㄸ': 'tt',
-        'ㄹ': 'r', 'ㅁ': 'm', 'ㅂ': 'b', 'ㅃ': 'pp',
-        'ㅅ': 's', 'ㅆ': 'ss', 'ㅇ': '', 'ㅈ': 'j', 'ㅉ': 'jj',
-        'ㅊ': 'ch', 'ㅋ': 'c', 'ㅌ': 't', 'ㅍ': 'p', 'ㅎ': 'h',
-        # 중성 (모음)
-        'ㅏ': 'a', 'ㅐ': 'ae', 'ㅑ': 'ya', 'ㅒ': 'yae',
-        'ㅓ': 'eo', 'ㅔ': 'e', 'ㅕ': 'yeo', 'ㅖ': 'ye',
-        'ㅗ': 'o', 'ㅘ': 'wa', 'ㅙ': 'wae', 'ㅚ': 'oe',
-        'ㅛ': 'yo', 'ㅜ': 'u', 'ㅝ': 'wo', 'ㅞ': 'we',
-        'ㅟ': 'wi', 'ㅠ': 'yu', 'ㅡ': 'eu', 'ㅢ': 'ui', 'ㅣ': 'i',
-        # 종성 (받침)
-        'ㄱ': 'k', 'ㄲ': 'k', 'ㄳ': 'ks', 'ㄴ': 'n', 'ㄵ': 'nj',
-        'ㄶ': 'nh', 'ㄷ': 't', 'ㄹ': 'l', 'ㄺ': 'lg', 'ㄻ': 'lm',
-        'ㄼ': 'lb', 'ㄽ': 'ls', 'ㄾ': 'lt', 'ㄿ': 'lp', 'ㅀ': 'lh',
-        'ㅁ': 'm', 'ㅂ': 'p', 'ㅄ': 'ps', 'ㅅ': 't', 'ㅆ': 't',
-        'ㅇ': 'ng', 'ㅈ': 't', 'ㅊ': 't', 'ㅋ': 'k', 'ㅌ': 't',
-        'ㅍ': 'p', 'ㅎ': 't'
+    # 자주 쓰이는 단어 직접 매핑 (가장 정확함)
+    direct_map = {
+        '코인': 'coin',
+        '에어': 'air',
+        '케이스': 'case',
+        '카피': 'copy',
+        '클라우드': 'cloud',
+        '데이터': 'data',
+        '파일': 'file',
+        '미팅': 'meeting',
+        '팀': 'team',
+        '프로젝트': 'project',
+        '매니저': 'manager',
+        '리더': 'leader',
+        '비전': 'vision',
+        '미션': 'mission',
+        '피드백': 'feedback',
     }
+    
+    # 직접 매핑에 있으면 바로 반환
+    text_lower = text.lower().strip()
+    if text_lower in direct_map:
+        return direct_map[text_lower]
+    
+    # 초성/중성/종성 매핑
+    CHOSUNG = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ']
+    JUNGSUNG = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ']
+    JONGSUNG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ']
+    
+    chosung_map = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'c', 't', 'p', 'h']
+    jungsung_map = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i']
+    jongsung_map = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'p', 'l', 't', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't']
     
     result = []
     try:
-        # 한글을 자모로 분해
-        decomposed = j2hcj(h2j(text))
-        for char in decomposed:
-            if char in jamo_map:
-                result.append(jamo_map[char])
+        for char in text:
+            if '가' <= char <= '힣':
+                # 한글 음절 분해
+                code = ord(char) - 0xAC00
+                cho_idx = code // (21 * 28)
+                jung_idx = (code % (21 * 28)) // 28
+                jong_idx = code % 28
+                
+                result.append(chosung_map[cho_idx])
+                result.append(jungsung_map[jung_idx])
+                result.append(jongsung_map[jong_idx])
             elif char.isalnum():
                 result.append(char.lower())
+            # 공백, 특수문자는 무시
     except:
-        # 변환 실패 시 원문 반환
         return text.lower()
     
-    romanized = ''.join(result)
-    
-    # 일반적인 철자 변형 처리 (k→c, eo→e 등)
-    replacements = [
-        ('koin', 'coin'),
-        ('kopi', 'copy'),
-        ('keiseu', 'case'),
-        ('kaeteu', 'cat'),
-        ('eo', 'e'),
-    ]
-    
-    for old, new in replacements:
-        if romanized == old:
-            return new
-    
-    return romanized
+    return ''.join(result)
 
 def _add_entry(term, desc, cat=None):
     """용어사전 인덱스에 항목 추가"""
