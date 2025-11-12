@@ -515,22 +515,52 @@ button.new-chat-btn:hover {
   background: #1a1a1a !important;
 }
 
-/* 학습하기 이미지 버튼 */
-.learn-btn-image {
-  margin-bottom: 16px !important;
-  cursor: pointer !important;
-  transition: transform 0.2s ease !important;
-}
-
-.learn-btn-image:hover {
-  transform: translateY(-2px) !important;
-}
-
-.learn-btn-image img {
+/* 학습하기 이미지 버튼 - 카테고리 */
+button.category-img-btn {
+  background-image: url('/file=category_button.png') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: transparent !important;
   width: 100% !important;
-  height: auto !important;
-  object-fit: contain !important;
-  display: block !important;
+  height: 52px !important;
+  padding: 14px 24px !important;
+  margin-bottom: 16px !important;
+  border-radius: 32px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  font-size: 0 !important;
+  overflow: hidden !important;
+}
+
+button.category-img-btn:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.05) !important;
+}
+
+/* 학습하기 이미지 버튼 - 알파벳 */
+button.alphabet-img-btn {
+  background-image: url('/file=alphabet_button.png') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border: none !important;
+  color: transparent !important;
+  width: 100% !important;
+  height: 52px !important;
+  padding: 14px 24px !important;
+  margin-bottom: 16px !important;
+  border-radius: 32px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  font-size: 0 !important;
+  overflow: hidden !important;
+}
+
+button.alphabet-img-btn:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.05) !important;
 }
 
 /* 북마크 버튼 (우측 상단) */
@@ -685,23 +715,15 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
             new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
             
             # ③ 직무분야별 학습 (이미지 버튼)
-            category_nav_btn = gr.Image(
-                "category_button.png",
-                show_label=False,
-                show_download_button=False,
-                container=False,
-                elem_classes="learn-btn-image",
-                interactive=True
+            category_nav_btn = gr.Button(
+                "직무분야별 실무용어 학습하기",
+                elem_classes="category-img-btn"
             )
             
             # ④ 알파벳·가나다순 학습 (이미지 버튼)
-            alphabet_nav_btn = gr.Image(
-                "alphabet_button.png",
-                show_label=False,
-                show_download_button=False,
-                container=False,
-                elem_classes="learn-btn-image",
-                interactive=True
+            alphabet_nav_btn = gr.Button(
+                "알파벳·가나다순 실무용어 학습하기",
+                elem_classes="alphabet-img-btn"
             )
             
             # 챗봇 영역
@@ -825,7 +847,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         """카테고리 그리드 토글"""
         return gr.update(visible=not current_visible), gr.update(visible=False), not current_visible
     
-    category_nav_btn.select(
+    category_nav_btn.click(
         fn=toggle_category_grid,
         inputs=[gr.State(False)],
         outputs=[category_grid, alphabet_grid, gr.State()]
@@ -847,7 +869,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         """알파벳 그리드 토글"""
         return gr.update(visible=False), gr.update(visible=not current_visible), not current_visible
     
-    alphabet_nav_btn.select(
+    alphabet_nav_btn.click(
         fn=toggle_alphabet_grid,
         inputs=[gr.State(False)],
         outputs=[category_grid, alphabet_grid, gr.State()]
