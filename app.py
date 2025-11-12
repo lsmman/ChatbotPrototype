@@ -443,17 +443,45 @@ def filter_by_alphabet(filter_key, chat_history):
     return chat_history, ""
 
 # ===== 7) 피드백 및 즐겨찾기 관리 =====
+def save_feedback_to_db(term, feedback_type):
+    """피드백 데이터베이스에 저장"""
+    import os
+    import psycopg2
+    
+    try:
+        conn = psycopg2.connect(os.environ['DATABASE_URL'])
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO feedback (term, feedback_type) VALUES (%s, %s)",
+            (term, feedback_type)
+        )
+        conn.commit()
+        cur.close()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"DB 저장 오류: {e}")
+        return False
+
 def handle_like(current_term):
     """좋아요 피드백"""
     if not current_term:
         return "피드백을 저장할 용어가 없습니다."
-    return f"✅ '{current_term}' 용어에 대한 좋아요 피드백이 저장되었습니다!"
+    
+    if save_feedback_to_db(current_term, 'like'):
+        return f"✅ '{current_term}' 용어에 대한 좋아요 피드백이 저장되었습니다!"
+    else:
+        return f"⚠️ 피드백 저장 중 오류가 발생했습니다."
 
 def handle_dislike(current_term):
     """싫어요 피드백"""
     if not current_term:
         return "피드백을 저장할 용어가 없습니다."
-    return f"📝 '{current_term}' 용어에 대한 피드백이 저장되었습니다. 더 나은 설명으로 개선하겠습니다."
+    
+    if save_feedback_to_db(current_term, 'dislike'):
+        return f"📝 '{current_term}' 용어에 대한 피드백이 저장되었습니다. 더 나은 설명으로 개선하겠습니다."
+    else:
+        return f"⚠️ 피드백 저장 중 오류가 발생했습니다."
 
 def handle_supplement():
     """설명 보충하기"""
