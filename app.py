@@ -567,7 +567,7 @@ CSS = """
 
 /* New Chat 버튼 (검은색 둥근 버튼) */
 button.new-chat-btn {
-  background: #FFB6C1 !important;
+  background: #000000 !important;
   color: white !important;
   border-radius: 32px !important;
   padding: 14px 24px !important;
@@ -579,7 +579,7 @@ button.new-chat-btn {
 }
 
 button.new-chat-btn:hover {
-  background: #FF9BAA !important;
+  background: #1a1a1a !important;
 }
 
 /* 학습하기 버튼 - 카테고리 */
@@ -696,13 +696,13 @@ button.bookmark-btn-top:hover {
 
 /* 메인 영역 */
 .main-area {
-  background: #FFB6C1 !important;
+  background: #000000 !important;
 }
 
 /* 채팅 영역 배경 */
 .chat-area,
 [data-testid="column"] {
-  background: #FFB6C1 !important;
+  background: #000000 !important;
 }
 
 /* 검색창 (상단) */
@@ -801,7 +801,7 @@ button[variant="primary"]:hover {
 
 /* 피드백 버튼 영역 */
 .feedback-row {
-  background: #FFB6C1 !important;
+  background: #000000 !important;
   padding: 0 32px 20px 32px !important;
   margin: 0 !important;
 }
@@ -835,8 +835,8 @@ button[size="sm"]:hover {
 .chatbot .message-row,
 .chatbot [data-testid="chatbot"],
 [data-testid="chatbot"] {
-  background: #FFB6C1 !important;
-  background-color: #FFB6C1 !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
 }
 
 .chatbot {
@@ -854,13 +854,13 @@ button[size="sm"]:hover {
   margin-bottom: 4px !important;
 }
 
-/* 사용자 메시지 (말풍선 없음, 검정색 글자) */
+/* 사용자 메시지 (말풍선 없음, 흰색 글자) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
 .message.user {
   background: transparent !important;
-  color: #000000 !important;
+  color: #FFFFFF !important;
   border-radius: 0 !important;
   padding: 8px 0 !important;
   max-width: 100% !important;
@@ -888,16 +888,16 @@ button[size="sm"]:hover {
 [data-testid="user-message"] *,
 .message.user * {
   background: transparent !important;
-  color: #000000 !important;
+  color: #FFFFFF !important;
 }
 
-/* AI 메시지 (말풍선 없음, 검정색 글자) */
+/* AI 메시지 (말풍선 없음, 흰색 글자) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
 .message.bot {
   background: transparent !important;
-  color: #000000 !important;
+  color: #FFFFFF !important;
   border-radius: 0 !important;
   padding: 8px 0 !important;
   max-width: 100% !important;
@@ -925,7 +925,7 @@ button[size="sm"]:hover {
 [data-testid="bot-message"] *,
 .message.bot * {
   background: transparent !important;
-  color: #000000 !important;
+  color: #FFFFFF !important;
 }
 
 /* 아바타 컨테이너 원형 제거 및 크기 설정 */
