@@ -492,6 +492,17 @@ def save_feedback_to_db(term, feedback_type, supplement_text=None):
         conn = psycopg2.connect(os.environ['DATABASE_URL'])
         cur = conn.cursor()
         
+        # 테이블 생성 (없으면)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS feedback (
+                id SERIAL PRIMARY KEY,
+                term TEXT NOT NULL,
+                feedback_type TEXT NOT NULL,
+                supplement_text TEXT,
+                timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        
         if supplement_text:
             cur.execute(
                 "INSERT INTO feedback (term, feedback_type, supplement_text) VALUES (%s, %s, %s)",
@@ -510,6 +521,236 @@ def save_feedback_to_db(term, feedback_type, supplement_text=None):
     except Exception as e:
         print(f"DB 저장 오류: {e}")
         return False
+
+# ===== 관리자 전용 함수 =====
+ADMIN_PASSWORD = "112210083"
+
+def verify_admin_password(password):
+    """관리자 비밀번호 검증 (서버 사이드)"""
+    if password == ADMIN_PASSWORD:
+        return True, gr.update(visible=True), ""
+    else:
+        return False, gr.update(visible=False), "❌ 비밀번호가 틀렸습니다."
+
+def get_all_feedback():
+    """모든 피드백 데이터 조회"""
+    import os
+    import psycopg2
+    
+    try:
+        conn = psycopg2.connect(os.environ['DATABASE_URL'])
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT id, term, feedback_type, supplement_text, timestamp 
+            FROM feedback 
+            ORDER BY timestamp DESC
+        """)
+        rows = cur.fetchall()
+        cur.close()
+        conn.close()
+        return rows
+    except Exception as e:
+        print(f"피드백 조회 오류: {e}")
+        return []
+
+def load_feedback_dataframe():
+    """피드백을 DataFrame으로 반환"""
+    rows = get_all_feedback()
+    
+    if not rows:
+        return pd.DataFrame(columns=["ID", "용어", "피드백 유형", "보충 설명", "시간"])
+    
+    data = []
+    for row in rows:
+        data.append({
+            "ID": row[0],
+            "용어": row[1],
+            "피드백 유형": row[2],
+            "보충 설명": row[3] if row[3] else "",
+            "시간": row[4].strftime("%Y-%m-%d %H:%M:%S") if row[4] else ""
+        })
+    
+    return pd.DataFrame(data)
+
+def get_feedback_stats():
+    """피드백 통계 텍스트"""
+    rows = get_all_feedback()
+    
+    total = len(rows)
+    likes = sum(1 for r in rows if r[2] == 'like')
+    dislikes = sum(1 for r in rows if r[2] == 'dislike')
+    supplements = sum(1 for r in rows if r[2] == 'supplement')
+    
+    return f"""
+### 📊 피드백 통계
+
+- **전체 피드백**: {total}개
+- **👍 좋아요**: {likes}개
+- **👎 싫어요**: {dislikes}개
+- **✍️ 보충 설명**: {supplements}개
+"""
+
+def load_supplement_dataframe():
+    """보충 설명만 DataFrame으로 반환"""
+    import os
+    import psycopg2
+    
+    try:
+        conn = psycopg2.connect(os.environ['DATABASE_URL'])
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT id, term, supplement_text, timestamp 
+            FROM feedback 
+            WHERE feedback_type = 'supplement' AND supplement_text IS NOT NULL
+            ORDER BY timestamp DESC
+        """)
+        rows = cur.fetchall()
+        cur.close()
+        conn.close()
+        
+        if not rows:
+            return pd.DataFrame(columns=["ID", "용어", "보충 설명", "시간"]), []
+        
+        data = []
+        terms = []
+        for row in rows:
+            data.append({
+                "ID": row[0],
+                "용어": row[1],
+                "보충 설명": row[2],
+                "시간": row[3].strftime("%Y-%m-%d %H:%M:%S") if row[3] else ""
+            })
+            terms.append(row[1])
+        
+        return pd.DataFrame(data), terms
+    except Exception as e:
+        print(f"보충 설명 조회 오류: {e}")
+        return pd.DataFrame(columns=["ID", "용어", "보충 설명", "시간"]), []
+
+def update_term_description(term, new_description):
+    """용어 설명 업데이트"""
+    global term_index, df_std
+    
+    if not term or not new_description:
+        return "❌ 용어와 설명을 모두 입력해주세요."
+    
+    try:
+        key = normalize_search_key(term)
+        
+        if key not in term_index:
+            return "❌ 용어를 찾을 수 없습니다."
+        
+        # term_index 업데이트
+        for entry in term_index[key]:
+            if entry["term"] == term:
+                entry["desc"] = new_description
+                break
+        
+        # DataFrame 재생성 (한글 컬럼명 사용)
+        all_entries = []
+        for entries in term_index.values():
+            for e in entries:
+                all_entries.append({
+                    "용어": e["term"],
+                    "설명": e["desc"],
+                    "분류": e["cat"]
+                })
+        
+        df_std = pd.DataFrame(all_entries)
+        
+        return "✅ 용어 설명이 업데이트되었습니다."
+        
+    except Exception as e:
+        return f"❌ 업데이트 실패: {str(e)}"
+
+def merge_excel_file(file):
+    """엑셀 파일 업로드 및 중복 제거 병합"""
+    global term_index, df_std, ALL_TERMS, CATEGORIES
+    
+    if file is None:
+        return "❌ 파일을 선택해주세요.", ""
+    
+    try:
+        file_path = file.name if hasattr(file, 'name') else file
+        
+        # 기존 용어 수
+        old_count = len(term_index)
+        
+        # 새 파일 읽기
+        xls = pd.ExcelFile(file_path, engine='openpyxl')
+        
+        new_data = []
+        for sheet_name in xls.sheet_names:
+            df = pd.read_excel(xls, sheet_name=sheet_name)
+            
+            term_col = None
+            desc_col = None
+            cat_col = None
+            
+            for col in df.columns:
+                col_lower = str(col).lower()
+                if '용어' in col_lower or 'term' in col_lower:
+                    term_col = col
+                elif '설명' in col_lower or 'desc' in col_lower or '정의' in col_lower:
+                    desc_col = col
+                elif '분류' in col_lower or 'cat' in col_lower or '카테고리' in col_lower:
+                    cat_col = col
+            
+            if term_col and desc_col:
+                for idx, row in df.iterrows():
+                    term = row[term_col]
+                    desc = row[desc_col]
+                    cat = row[cat_col] if cat_col else ""
+                    
+                    if pd.notna(term) and pd.notna(desc):
+                        new_data.append({
+                            "term": str(term).strip(),
+                            "desc": str(desc).strip(),
+                            "cat": str(cat).strip() if pd.notna(cat) else ""
+                        })
+        
+        if not new_data:
+            return "❌ 엑셀 파일에서 용어를 찾을 수 없습니다.", ""
+        
+        # 중복 제거하며 병합
+        added_count = 0
+        skipped_count = 0
+        
+        for entry in new_data:
+            key = normalize_search_key(entry["term"])
+            
+            # 중복 체크
+            if key in term_index:
+                skipped_count += 1
+                continue
+            
+            # 새 용어 추가
+            if key not in term_index:
+                term_index[key] = []
+            term_index[key].append(entry)
+            added_count += 1
+        
+        # DataFrame 재생성
+        all_entries = []
+        for entries in term_index.values():
+            all_entries.extend(entries)
+        
+        df_std = pd.DataFrame(all_entries)
+        ALL_TERMS = sorted(set([e["term"] for e in all_entries]))
+        CATEGORIES = sorted(set([e["cat"] for e in all_entries if e["cat"]]))
+        
+        stats_text = f"""
+✅ 업로드 완료!
+
+- 추가된 용어: {added_count}개
+- 중복 제외: {skipped_count}개
+- 전체 용어: {len(term_index)}개
+"""
+        
+        return f"✅ {added_count}개 용어 추가, {skipped_count}개 중복 제외", stats_text
+        
+    except Exception as e:
+        return f"❌ 오류: {str(e)}", ""
 
 def handle_like(current_term):
     """좋아요 피드백"""
@@ -1356,23 +1597,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// 관리자 페이지 접근 (비밀번호 확인)
-function openAdminPage() {
-    const password = prompt('관리자 비밀번호를 입력하세요:');
-    
-    if (password === null) {
-        return; // 취소
-    }
-    
-    if (password === '112210083') {
-        // 비밀번호 맞음 - 관리자 페이지 열기 (새 탭)
-        const adminUrl = window.location.protocol + '//' + window.location.hostname + ':5001';
-        window.open(adminUrl, '_blank');
-    } else {
-        alert('❌ 비밀번호가 틀렸습니다.');
-    }
-}
-
 // Gradio 로드 후 초기화
 setTimeout(() => {
     updateAllStars();
@@ -1386,17 +1610,6 @@ setTimeout(() => {
             e.preventDefault();
             e.stopPropagation();
             toggleTheme();
-        });
-    }
-    
-    // 관리자 페이지 버튼 이벤트 리스너
-    const adminBtn = document.querySelector('#admin_page_btn button') || 
-                     document.querySelector('#admin_page_btn');
-    if (adminBtn) {
-        adminBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openAdminPage();
         });
     }
     
@@ -1574,14 +1787,95 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                     elem_classes="term-list-scroll"
                 )
             
-            # 관리자 페이지 버튼
+            # 관리자 섹션
             gr.Markdown("---")
-            admin_page_btn = gr.Button(
-                "🔐 관리자 페이지",
-                elem_id="admin_page_btn",
-                elem_classes="admin-page-btn",
-                size="lg"
-            )
+            gr.Markdown("### 🔐 관리자 전용")
+            
+            with gr.Row():
+                admin_password_input = gr.Textbox(
+                    label="관리자 비밀번호",
+                    type="password",
+                    placeholder="비밀번호 입력...",
+                    scale=3
+                )
+                admin_login_btn = gr.Button("로그인", variant="primary", scale=1)
+            
+            admin_error = gr.Markdown("", visible=False)
+            
+            # 관리자 대시보드 (로그인 후 표시)
+            with gr.Column(visible=False) as admin_dashboard:
+                gr.Markdown("## 🛠️ 관리자 대시보드")
+                
+                with gr.Tabs():
+                    # 탭 1: 피드백 조회
+                    with gr.Tab("📊 피드백 조회"):
+                        with gr.Row():
+                            with gr.Column(scale=2):
+                                feedback_stats = gr.Markdown(get_feedback_stats())
+                            with gr.Column(scale=1):
+                                refresh_feedback_btn = gr.Button("🔄 새로고침", size="sm")
+                        
+                        feedback_table = gr.Dataframe(
+                            value=load_feedback_dataframe(),
+                            label="전체 피드백 데이터",
+                            interactive=False,
+                            wrap=True
+                        )
+                    
+                    # 탭 2: 보충 설명 관리
+                    with gr.Tab("✍️ 보충 설명 관리"):
+                        gr.Markdown("### 사용자가 제안한 보충 설명을 검토하고 용어 설명을 업데이트할 수 있습니다.")
+                        
+                        refresh_supplement_btn = gr.Button("🔄 새로고침", size="sm")
+                        
+                        supplement_table = gr.Dataframe(
+                            value=load_supplement_dataframe()[0],
+                            label="보충 설명 목록",
+                            interactive=False,
+                            wrap=True
+                        )
+                        
+                        gr.Markdown("---")
+                        gr.Markdown("### 용어 설명 업데이트")
+                        
+                        with gr.Row():
+                            with gr.Column(scale=2):
+                                update_term_select = gr.Dropdown(
+                                    choices=load_supplement_dataframe()[1],
+                                    label="업데이트할 용어 선택",
+                                    interactive=True
+                                )
+                            with gr.Column(scale=3):
+                                update_desc_input = gr.Textbox(
+                                    label="새로운 설명",
+                                    placeholder="새로운 용어 설명을 입력하세요...",
+                                    lines=4
+                                )
+                        
+                        update_term_btn = gr.Button("✅ 용어 설명 업데이트", variant="primary")
+                        update_result = gr.Markdown("")
+                    
+                    # 탭 3: 엑셀 업로드
+                    with gr.Tab("📁 엑셀 업로드"):
+                        gr.Markdown("""
+                        ### 새로운 용어 엑셀 파일을 업로드하여 데이터베이스에 추가합니다.
+                        
+                        - 엑셀 파일에는 "용어"와 "설명" 컬럼이 포함되어야 합니다.
+                        - 중복 용어는 자동으로 제외됩니다.
+                        """)
+                        
+                        with gr.Row():
+                            with gr.Column(scale=2):
+                                admin_excel_file = gr.File(
+                                    label="엑셀 파일 선택 (.xlsx)",
+                                    file_types=[".xlsx", ".xls"]
+                                )
+                                
+                                upload_excel_btn = gr.Button("📤 업로드 및 병합", variant="primary", size="lg")
+                            
+                            with gr.Column(scale=1):
+                                upload_result = gr.Markdown("")
+                                upload_stats = gr.Markdown("")
             
             # Hidden components for star toggle
             with gr.Row(visible=True, elem_classes="hidden-components", elem_id="star-controls"):
@@ -1820,6 +2114,57 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
         fn=show_favorites_grid,
         inputs=[],
         outputs=[chat_area, category_grid, alphabet_grid, favorites_grid, favorites_list_display]
+    )
+    
+    # ===== 관리자 섹션 이벤트 =====
+    
+    # 관리자 로그인
+    def admin_login(password):
+        is_valid, dashboard_update, error_msg = verify_admin_password(password)
+        if is_valid:
+            return dashboard_update, gr.update(value="", visible=False)
+        else:
+            return gr.update(visible=False), gr.update(value=error_msg, visible=True)
+    
+    admin_login_btn.click(
+        fn=admin_login,
+        inputs=[admin_password_input],
+        outputs=[admin_dashboard, admin_error]
+    )
+    
+    # 피드백 새로고침
+    def refresh_feedback_data():
+        return load_feedback_dataframe(), get_feedback_stats()
+    
+    refresh_feedback_btn.click(
+        fn=refresh_feedback_data,
+        inputs=[],
+        outputs=[feedback_table, feedback_stats]
+    )
+    
+    # 보충 설명 새로고침
+    def refresh_supplement_data():
+        df, terms = load_supplement_dataframe()
+        return df, gr.update(choices=terms, value=terms[0] if terms else None)
+    
+    refresh_supplement_btn.click(
+        fn=refresh_supplement_data,
+        inputs=[],
+        outputs=[supplement_table, update_term_select]
+    )
+    
+    # 용어 설명 업데이트
+    update_term_btn.click(
+        fn=update_term_description,
+        inputs=[update_term_select, update_desc_input],
+        outputs=[update_result]
+    )
+    
+    # 엑셀 업로드
+    upload_excel_btn.click(
+        fn=merge_excel_file,
+        inputs=[admin_excel_file],
+        outputs=[upload_result, upload_stats]
     )
 
 # 앱 실행
