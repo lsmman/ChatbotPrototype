@@ -679,8 +679,9 @@ button.add-fav-btn-white:hover {
 
 /* 북마크 버튼 (우측 상단) */
 button.bookmark-btn-top {
-  background: #000000 !important;
-  color: white !important;
+  background: white !important;
+  color: #000000 !important;
+  border: 1px solid #d1d5db !important;
   border-radius: 8px !important;
   padding: 10px 14px !important;
   font-size: 18px !important;
@@ -690,7 +691,7 @@ button.bookmark-btn-top {
 }
 
 button.bookmark-btn-top:hover {
-  background: #1a1a1a !important;
+  background: #f3f4f6 !important;
 }
 
 /* 메인 영역 */
