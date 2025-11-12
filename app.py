@@ -761,12 +761,12 @@ button.search-small-btn:hover {
   padding: 8px 12px !important;
   font-size: 15px !important;
   background: #FFFFFF !important;
-  color: #FFFFFF !important;
+  color: #000000 !important;
   flex: 1 !important;
 }
 
 .chat-input input::placeholder {
-  color: #FFFFFF !important;
+  color: #6B7280 !important;
   font-weight: 700 !important;
 }
 
@@ -854,13 +854,13 @@ button[size="sm"]:hover {
   margin-bottom: 4px !important;
 }
 
-/* 사용자 메시지 (말풍선 없음, 흰색 글자) */
+/* 사용자 메시지 (말풍선 없음, 검정색 글자) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
 .message.user {
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: #000000 !important;
   border-radius: 0 !important;
   padding: 8px 0 !important;
   max-width: 100% !important;
@@ -888,16 +888,16 @@ button[size="sm"]:hover {
 [data-testid="user-message"] *,
 .message.user * {
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: #000000 !important;
 }
 
-/* AI 메시지 (말풍선 없음, 흰색 글자) */
+/* AI 메시지 (말풍선 없음, 검정색 글자) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
 .message.bot {
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: #000000 !important;
   border-radius: 0 !important;
   padding: 8px 0 !important;
   max-width: 100% !important;
@@ -925,7 +925,7 @@ button[size="sm"]:hover {
 [data-testid="bot-message"] *,
 .message.bot * {
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: #000000 !important;
 }
 
 /* 아바타 컨테이너 원형 제거 및 크기 설정 */
