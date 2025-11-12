@@ -394,6 +394,9 @@ def filter_by_category(category, favorites):
         is_saved = term in favorites
         star_icon = "⭐" if is_saved else "☆"
         
+        # JavaScript 안전을 위해 용어명 이스케이프
+        term_escaped = term.replace("'", "\\'").replace('"', '\\"')
+        
         # 각 용어를 카드 형식으로 표시
         result += f'''
         <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; position: relative;">
@@ -406,7 +409,7 @@ def filter_by_category(category, favorites):
                     <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                 </div>
                 <div style="margin-left: 12px;">
-                    <span class="star-toggle" data-term="{term}" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
+                    <span onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
                 </div>
             </div>
         </div>
@@ -454,6 +457,9 @@ def filter_by_alphabet(filter_key, favorites):
             is_saved = term_display in favorites
             star_icon = "⭐" if is_saved else "☆"
             
+            # JavaScript 안전을 위해 용어명 이스케이프
+            term_escaped = term_display.replace("'", "\\'").replace('"', '\\"')
+            
             # 각 용어를 카드 형식으로 표시
             result += f'''
             <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; position: relative;">
@@ -467,7 +473,7 @@ def filter_by_alphabet(filter_key, favorites):
                         <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                     </div>
                     <div style="margin-left: 12px;">
-                        <span class="star-toggle" data-term="{term_display}" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
+                        <span onclick="toggleStar('{term_escaped}', this)" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
                     </div>
                 </div>
             </div>
@@ -1100,59 +1106,40 @@ button[aria-label="copy"],
 ::-webkit-scrollbar-thumb:hover {
   background: #9CA3AF;
 }
-</style>
+"""
 
-<script>
-// 별 클릭 이벤트 처리 (이벤트 위임 사용)
-function setupStarClickHandlers() {
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('star-toggle')) {
-            const term = e.target.getAttribute('data-term');
-            if (term) {
-                // 즉시 별 토글 (UI 피드백)
-                if (e.target.textContent === '☆') {
-                    e.target.textContent = '⭐';
-                } else {
-                    e.target.textContent = '☆';
-                }
-                
-                // Hidden input에 용어명 설정
-                const hiddenInput = document.querySelector('#hidden_star_term input');
-                if (hiddenInput) {
-                    hiddenInput.value = term;
-                    // input 이벤트 트리거
-                    const event = new Event('input', { bubbles: true });
-                    hiddenInput.dispatchEvent(event);
-                    
-                    // Hidden button 클릭
-                    setTimeout(() => {
-                        const hiddenButton = document.querySelector('#hidden_star_btn');
-                        if (hiddenButton) {
-                            hiddenButton.click();
-                        }
-                    }, 50);
-                }
+JAVASCRIPT = """
+<script type="text/javascript">
+// 별 클릭 핸들러 함수
+window.toggleStar = function(term, element) {
+    // 즉시 별 토글 (UI 피드백)
+    if (element.textContent.trim() === '☆') {
+        element.textContent = '⭐';
+    } else {
+        element.textContent = '☆';
+    }
+    
+    // Hidden input에 용어명 설정
+    let hiddenInput = document.querySelector('#hidden_star_term textarea');
+    if (!hiddenInput) {
+        hiddenInput = document.querySelector('#hidden_star_term input');
+    }
+    if (hiddenInput) {
+        hiddenInput.value = term;
+        hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+        hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+        
+        // Hidden button 클릭
+        setTimeout(() => {
+            const hiddenButton = document.querySelector('#hidden_star_btn');
+            if (hiddenButton) {
+                hiddenButton.click();
             }
-        }
-    }, true); // capture phase에서 처리
+        }, 100);
+    } else {
+        console.log('Hidden input not found');
+    }
 }
-
-// DOM 로드 시 설정
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupStarClickHandlers);
-} else {
-    setupStarClickHandlers();
-}
-
-// Gradio 페이지 업데이트 감지 및 재설정
-const observer = new MutationObserver(() => {
-    setupStarClickHandlers();
-});
-
-observer.observe(document.body, {
-    childList: true,
-    subtree: true
-});
 </script>
 """
 
@@ -1173,7 +1160,7 @@ def auto_load_default_file():
 # ===== 10) Gradio UI 구성 =====
 theme = gr.themes.Soft(primary_hue="red", neutral_hue="slate")
 
-with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
+with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
     # 상태 관리
     chat_state = gr.State([])
     favorites_state = gr.State([])
