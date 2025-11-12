@@ -1,0 +1,672 @@
+# -*- coding: utf-8 -*-
+"""
+COSWORD - 실무 용어집 학습 챗봇
+Gradio 기반 용어 검색 및 학습 시스템
+"""
+
+import io
+import re
+import difflib
+import unicodedata
+from datetime import datetime
+import pandas as pd
+import gradio as gr
+
+# ===== 전역 변수 =====
+term_index = {}
+df_std = None
+CATEGORIES = []
+ALL_TERMS = []
+
+# ===== 1) 유틸리티 함수 =====
+def _safe_str(x):
+    """원문 보존을 위해 변형/트림하지 않음. NaN만 빈문자로."""
+    return "" if pd.isna(x) else str(x)
+
+def normalize_search_key(s: str) -> str:
+    """
+    검색 키 정규화: 띄어쓰기, 대소문자, 특수문자 무시
+    예: "Air Cloud" -> "aircloud"
+        "18-MEA" -> "18mea"
+    """
+    s = unicodedata.normalize("NFKC", str(s)).strip().lower()
+    s = re.sub(r"[\s\-_/.'`'""™®·•]+", "", s)
+    return s
+
+def _add_entry(term, desc, cat=None):
+    """용어사전 인덱스에 항목 추가"""
+    if not term or not desc:
+        return
+    # 정규화된 키로 저장
+    k = normalize_search_key(term)
+    term_index.setdefault(k, []).append({
+        "term": term,     # 표기 원형 보존
+        "desc": desc,     # 설명 원문 보존 (줄바꿈/기호 포함)
+        "cat":  cat or "" # 분류가 있으면 보존
+    })
+
+def kor_bucket(term: str) -> str:
+    """한글 초성 그룹 분류"""
+    t = str(term).strip()
+    if not t:
+        return "기타"
+    ch = t[0]
+    if "가" <= ch <= "낳": return "ㄱ-ㄴ"
+    elif "다" <= ch <= "맇": return "ㄷ-ㄹ"
+    elif "마" < ch <= "삫": return "ㅁ-ㅂ"
+    elif "사" <= ch <= "잏": return "ㅅ-ㅇ"
+    elif "자" <= ch <= "찿": return "ㅈ-ㅊ"
+    elif "카" <= ch <= "탷": return "ㅋ-ㅌ"
+    elif "파" <= ch <= "힣": return "ㅍ-ㅎ"
+    return "기타"
+
+# ===== 2) 엑셀 파일 처리 함수 =====
+def load_excel_file(file_obj):
+    """엑셀 파일을 읽어 용어 데이터베이스 구축"""
+    global term_index, df_std, CATEGORIES, ALL_TERMS
+    
+    if file_obj is None:
+        return "❌ 엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=False)
+    
+    try:
+        # 엑셀 파일 읽기
+        excel_bytes = io.BytesIO(file_obj)
+        
+        # 전체 시트 스캔
+        term_index = {}
+        xls = pd.ExcelFile(excel_bytes)
+        
+        for sheet in xls.sheet_names:
+            df = pd.read_excel(xls, sheet_name=sheet, header=None, dtype=str)
+            df = df.where(pd.notnull(df), "")
+            
+            # 패턴 인식: 0열=분류, 1열=용어, 2열=설명
+            def looks_like_main_pattern(df):
+                if df.shape[1] < 3:
+                    return False
+                sample = df[[1,2]].head(30).values.tolist()
+                cnt = 0
+                for t, d in sample:
+                    t, d = _safe_str(t), _safe_str(d)
+                    if t and d and len(d) >= max(20, len(t) + 5):
+                        cnt += 1
+                return cnt >= max(3, len(sample)//5)
+            
+            if df.shape[1] >= 3 and looks_like_main_pattern(df):
+                for _, row in df.iterrows():
+                    cat = _safe_str(row.iloc[0])
+                    term = _safe_str(row.iloc[1])
+                    desc = _safe_str(row.iloc[2])
+                    if term and desc:
+                        _add_entry(term, desc, cat)
+            else:
+                # 자동 추정
+                ncol = df.shape[1]
+                candidates = []
+                for tcol in range(ncol):
+                    for dcol in range(ncol):
+                        if dcol == tcol:
+                            continue
+                        sample = df[[tcol, dcol]].head(40).values.tolist()
+                        long_desc = 0
+                        valid = 0
+                        for t, d in sample:
+                            t, d = _safe_str(t), _safe_str(d)
+                            if t or d:
+                                valid += 1
+                                if d and len(d) >= max(20, len(t) + 5):
+                                    long_desc += 1
+                        if valid > 0:
+                            score = long_desc / valid
+                            candidates.append((score, tcol, dcol))
+                candidates.sort(reverse=True)
+                
+                for score, tcol, dcol in candidates[:3]:
+                    for _, row in df.iterrows():
+                        term = _safe_str(row.iloc[tcol])
+                        desc = _safe_str(row.iloc[dcol])
+                        cat  = _safe_str(row.iloc[0]) if tcol != 0 else ""
+                        if term and desc and len(desc) >= max(10, len(term)):
+                            _add_entry(term, desc, cat)
+        
+        if not term_index:
+            return "❌ 엑셀에서 용어와 설명을 찾지 못했습니다.", gr.update(visible=False), gr.update(visible=False)
+        
+        # DataFrame 표준화
+        all_data = []
+        for entries in term_index.values():
+            for e in entries:
+                all_data.append({
+                    "분류": e["cat"],
+                    "용어": e["term"],
+                    "설명": e["desc"]
+                })
+        
+        df_std = pd.DataFrame(all_data)
+        CATEGORIES = sorted([c for c in df_std["분류"].unique() if str(c).strip()])
+        ALL_TERMS = sorted(df_std["용어"].unique().tolist())
+        
+        msg = f"✅ 엑셀 파일이 로드되었습니다!\n📚 총 {len(term_index)}개의 용어가 등록되었습니다."
+        return msg, gr.update(visible=True), gr.update(visible=True)
+        
+    except Exception as e:
+        return f"❌ 파일 로드 중 오류 발생: {str(e)}", gr.update(visible=False), gr.update(visible=False)
+
+# ===== 3) 검색 함수 =====
+def lookup_definition(query):
+    """용어 검색 - 정확 일치 우선, 유사 용어 제안"""
+    if not term_index:
+        return "먼저 엑셀 파일을 업로드해주세요."
+    
+    if not query or not query.strip():
+        return "용어를 입력하세요."
+    
+    q = query.strip()
+    q_key = normalize_search_key(q)
+    
+    # 정확 일치
+    if q_key in term_index:
+        entries = term_index[q_key]
+        entry = entries[0]
+        
+        # 해시태그 추가
+        cat_tag = f"\n\n#{entry['cat']} 실무용어" if entry['cat'] else ""
+        return f"{entry['desc']}{cat_tag}"
+    
+    # 근사치 후보 제안
+    all_keys = list(term_index.keys())
+    candidates = difflib.get_close_matches(q_key, all_keys, n=5, cutoff=0.6)
+    
+    if candidates:
+        suggestions = [term_index[c][0]["term"] for c in candidates]
+        return (
+            f"해당 용어를 찾지 못했습니다: '{q}'\n\n"
+            f"혹시 다음 중 하나를 찾으셨나요?\n\n" + 
+            "\n".join([f"• {s}" for s in suggestions])
+        )
+    
+    # 부분 포함 검색
+    partials = []
+    for entries in term_index.values():
+        for e in entries:
+            if q.lower() in e["term"].lower():
+                partials.append(e["term"])
+    
+    if partials:
+        return (
+            f"정확 일치 항목 없음: '{q}'\n\n"
+            f"다음 용어들이 포함됩니다:\n\n" + 
+            "\n".join([f"• {s}" for s in sorted(set(partials))[:10]])
+        )
+    
+    return f"❌ 용어를 찾지 못했습니다: '{q}'"
+
+# ===== 4) 대화 관리 함수 =====
+def search_and_add_to_chat(user_msg, chat_history, favorites):
+    """사용자 질문 처리 및 챗봇 응답"""
+    if not user_msg.strip():
+        return chat_history, "", gr.update(visible=False), None
+    
+    answer = lookup_definition(user_msg)
+    chat_history.append((user_msg, answer))
+    
+    # 성공적으로 용어를 찾은 경우 현재 용어 저장
+    current_term = None
+    q_key = normalize_search_key(user_msg)
+    if q_key in term_index:
+        current_term = term_index[q_key][0]["term"]
+        
+        # 즐겨찾기 버튼 표시 여부 결정
+        is_favorited = current_term in favorites
+        star_btn = gr.update(visible=True, value="⭐ 즐겨찾기 해제" if is_favorited else "⭐ 즐겨찾기 추가")
+        return chat_history, "", star_btn, current_term
+    
+    return chat_history, "", gr.update(visible=False), None
+
+def new_chat(chat_history):
+    """새 대화 시작"""
+    return [], "", gr.update(visible=False), None
+
+# ===== 5) 직무분야별 필터링 =====
+def show_category_buttons():
+    """직무분야 카테고리 버튼 표시"""
+    if not CATEGORIES:
+        return gr.update(visible=False)
+    return gr.update(visible=True, choices=CATEGORIES)
+
+def filter_by_category(category, chat_history):
+    """선택한 카테고리의 용어 목록 표시"""
+    if not category or not df_std is not None:
+        return chat_history, ""
+    
+    terms = sorted(df_std[df_std["분류"] == category]["용어"].unique().tolist())
+    
+    result = f"### 📁 {category}\n\n"
+    for i, term in enumerate(terms[:50], 1):  # 최대 50개만 표시
+        result += f"{i}. **{term}**\n"
+    
+    if len(terms) > 50:
+        result += f"\n... 외 {len(terms) - 50}개 더 있습니다."
+    
+    chat_history.append((f"직무분야: {category}", result))
+    return chat_history, ""
+
+# ===== 6) 알파벳·가나다순 정렬 =====
+def filter_by_alphabet(filter_key, chat_history):
+    """알파벳 또는 한글 초성별 용어 목록 표시"""
+    if not filter_key or not ALL_TERMS:
+        return chat_history, ""
+    
+    filtered = []
+    
+    # 숫자
+    if filter_key == "1-9":
+        filtered = [t for t in ALL_TERMS if t[0].isdigit()]
+    # 영문
+    elif filter_key == "A-Z":
+        filtered = [t for t in ALL_TERMS if t[0].upper() >= 'A' and t[0].upper() <= 'Z']
+    # 한글
+    else:
+        filtered = [t for t in ALL_TERMS if kor_bucket(t) == filter_key]
+    
+    result = f"### 🔤 {filter_key}\n\n"
+    for i, term in enumerate(sorted(filtered)[:50], 1):
+        result += f"{i}. **{term}**\n"
+    
+    if len(filtered) > 50:
+        result += f"\n... 외 {len(filtered) - 50}개 더 있습니다."
+    
+    chat_history.append((f"정렬: {filter_key}", result))
+    return chat_history, ""
+
+# ===== 7) 즐겨찾기 관리 =====
+def toggle_favorite(current_term, favorites):
+    """즐겨찾기 추가/제거"""
+    if not current_term:
+        return favorites, gr.update(visible=False), "즐겨찾기할 용어를 먼저 검색해주세요."
+    
+    if current_term in favorites:
+        favorites.remove(current_term)
+        return favorites, gr.update(value="⭐ 즐겨찾기 추가"), f"'{current_term}' 즐겨찾기에서 제거되었습니다."
+    else:
+        favorites.append(current_term)
+        return favorites, gr.update(value="⭐ 즐겨찾기 해제"), f"'{current_term}' 즐겨찾기에 추가되었습니다."
+
+def show_favorites(favorites, chat_history):
+    """즐겨찾기 목록 표시"""
+    if not favorites:
+        result = "⭐ 저장된 즐겨찾기가 없습니다."
+    else:
+        result = "### ⭐ 나만의 용어집\n\n"
+        for term in favorites:
+            # 용어 정보 가져오기
+            q_key = normalize_search_key(term)
+            if q_key in term_index:
+                entry = term_index[q_key][0]
+                cat = entry["cat"] if entry["cat"] else "기타"
+                result += f"**■ {term}**  \n분류: {cat}\n\n"
+    
+    chat_history.append(("나의 용어집", result))
+    return chat_history, ""
+
+# ===== 8) UI 스타일 정의 =====
+CSS = """
+/* 배경: 핑크 → 라일락 그라데이션 */
+.gradio-container {
+  background: linear-gradient(180deg, #F9E7E7 0%, #F1EAFB 45%, #E9E8FD 100%) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 사이드바 스타일 */
+.sidebar-panel {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 10px 40px rgba(2, 8, 23, 0.08);
+  height: 100%;
+}
+
+.logo-title {
+  font-size: 32px;
+  font-weight: 900;
+  color: #0B0B0C;
+  margin: 16px 0;
+  letter-spacing: -0.5px;
+}
+
+/* 메인 컨텐츠 */
+.main-panel {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 10px 40px rgba(2, 8, 23, 0.08);
+}
+
+/* 버튼 스타일 */
+.new-chat-btn button {
+  background: #EF4444 !important;
+  color: white !important;
+  border-radius: 12px !important;
+  height: 48px !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+  transition: all 0.2s ease !important;
+}
+
+.new-chat-btn button:hover {
+  background: #DC2626 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4) !important;
+}
+
+.nav-btn button {
+  background: white !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 10px !important;
+  padding: 12px 16px !important;
+  text-align: left !important;
+  font-size: 14px !important;
+  color: #334155 !important;
+  height: auto !important;
+  transition: all 0.2s ease !important;
+}
+
+.nav-btn button:hover {
+  border-color: #EF4444 !important;
+  background: #FEF2F2 !important;
+  transform: translateX(4px);
+}
+
+.fav-btn button {
+  background: #FEF2F2 !important;
+  color: #EF4444 !important;
+  border: 1px solid #FECACA !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  height: 42px !important;
+}
+
+.star-btn button {
+  background: #FFFBEB !important;
+  color: #F59E0B !important;
+  border: 1px solid #FDE68A !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  height: 38px !important;
+}
+
+/* 입력창 */
+.chat-input textarea {
+  border-radius: 16px !important;
+  border: 1px solid #e5e7eb !important;
+  padding: 14px 18px !important;
+  font-size: 15px !important;
+  background: white !important;
+}
+
+.chat-input textarea:focus {
+  border-color: #EF4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* 챗봇 메시지 */
+.chatbot {
+  border-radius: 16px !important;
+  border: 1px solid #e5e7eb !important;
+}
+
+/* 드롭다운 */
+.category-select select,
+.alphabet-select select {
+  border-radius: 12px !important;
+  border: 1px solid #e5e7eb !important;
+  padding: 10px 14px !important;
+  font-size: 14px !important;
+}
+
+/* 스크롤바 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+"""
+
+# ===== 9) Gradio UI 구성 =====
+theme = gr.themes.Soft(primary_hue="red", neutral_hue="slate")
+
+with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=theme) as demo:
+    # 상태 관리
+    chat_state = gr.State([])
+    favorites_state = gr.State([])
+    current_term_state = gr.State(None)
+    
+    # 헤더
+    gr.HTML("""
+        <div style="text-align: center; padding: 20px 0 10px 0;">
+            <h1 style="font-size: 42px; font-weight: 900; color: #0B0B0C; margin: 0; letter-spacing: -1px;">
+                COSWORD
+            </h1>
+            <p style="color: #64748b; font-size: 15px; margin-top: 8px;">
+                실무 용어집 학습 챗봇 - 직무분야별 용어를 쉽게 찾아보세요
+            </p>
+        </div>
+    """)
+    
+    # 파일 업로드
+    with gr.Row():
+        with gr.Column(scale=1):
+            file_upload = gr.File(
+                label="📁 엑셀 파일 업로드",
+                file_types=[".xlsx", ".xls"],
+                type="binary"
+            )
+            upload_status = gr.Markdown("엑셀 파일을 업로드하면 용어 데이터베이스가 자동으로 구축됩니다.")
+    
+    # 메인 레이아웃
+    main_ui = gr.Column(visible=False)
+    sidebar_ui = gr.Column(visible=False)
+    
+    with gr.Row():
+        # 좌측 사이드바
+        with sidebar_ui:
+            with gr.Column(scale=3, elem_classes=["sidebar-panel"]):
+                gr.Markdown("### COSWORD")
+                
+                # New Chat 버튼
+                new_chat_btn = gr.Button("+ New Chat", elem_classes=["new-chat-btn"])
+                
+                gr.Markdown("---")
+                gr.Markdown("**Your conversations**")
+                
+                # 대화 히스토리 (챗봇으로 표시)
+                history_display = gr.Chatbot(
+                    label=None,
+                    height=180,
+                    show_label=False
+                )
+                
+                gr.Markdown("---")
+                
+                # 네비게이션 버튼
+                gr.Markdown("**탐색 메뉴**")
+                
+                category_nav_btn = gr.Button(
+                    "🔎 직무분야별 실무용어 학습하기",
+                    elem_classes=["nav-btn"]
+                )
+                
+                alphabet_nav_btn = gr.Button(
+                    "🗂 알파벳·가나다순 실무용어 학습하기",
+                    elem_classes=["nav-btn"]
+                )
+                
+                gr.Markdown("---")
+                
+                fav_view_btn = gr.Button(
+                    "⭐ 나만의 용어집",
+                    elem_classes=["fav-btn"]
+                )
+        
+        # 우측 메인 영역
+        with main_ui:
+            with gr.Column(scale=7, elem_classes=["main-panel"]):
+                # 챗봇 영역
+                chatbot = gr.Chatbot(
+                    label="COSWORD에게 물어보기",
+                    height=450,
+                    show_copy_button=True
+                )
+                
+                # 입력창
+                with gr.Row():
+                    user_input = gr.Textbox(
+                        placeholder="궁금한 용어를 입력하세요... (예: Cheer-up 미팅)",
+                        show_label=False,
+                        container=False,
+                        elem_classes=["chat-input"],
+                        scale=9
+                    )
+                    send_btn = gr.Button("💬", scale=1, variant="primary")
+                
+                # 즐겨찾기 버튼 & 상태 메시지
+                with gr.Row():
+                    fav_status = gr.Markdown("")
+                    star_toggle_btn = gr.Button(
+                        "⭐ 즐겨찾기 추가",
+                        visible=False,
+                        elem_classes=["star-btn"]
+                    )
+                
+                gr.Markdown("---")
+                
+                # 직무분야별 선택
+                category_dropdown = gr.Dropdown(
+                    choices=[],
+                    label="🔎 직무분야 선택",
+                    visible=False,
+                    elem_classes=["category-select"]
+                )
+                
+                # 알파벳·가나다순 선택
+                alphabet_dropdown = gr.Dropdown(
+                    choices=["1-9", "A-Z", "ㄱ-ㄴ", "ㄷ-ㄹ", "ㅁ-ㅂ", "ㅅ-ㅇ", "ㅈ-ㅊ", "ㅋ-ㅌ", "ㅍ-ㅎ"],
+                    label="🗂 알파벳·가나다순 선택",
+                    visible=False,
+                    elem_classes=["alphabet-select"]
+                )
+    
+    # ===== 이벤트 바인딩 =====
+    
+    # 파일 업로드
+    file_upload.change(
+        fn=load_excel_file,
+        inputs=[file_upload],
+        outputs=[upload_status, sidebar_ui, main_ui]
+    )
+    
+    # 검색
+    send_btn.click(
+        fn=search_and_add_to_chat,
+        inputs=[user_input, chatbot, favorites_state],
+        outputs=[chatbot, user_input, star_toggle_btn, current_term_state]
+    ).then(
+        fn=lambda c: c[-5:] if len(c) > 5 else c,
+        inputs=[chatbot],
+        outputs=[history_display]
+    )
+    
+    user_input.submit(
+        fn=search_and_add_to_chat,
+        inputs=[user_input, chatbot, favorites_state],
+        outputs=[chatbot, user_input, star_toggle_btn, current_term_state]
+    ).then(
+        fn=lambda c: c[-5:] if len(c) > 5 else c,
+        inputs=[chatbot],
+        outputs=[history_display]
+    )
+    
+    # New Chat
+    new_chat_btn.click(
+        fn=new_chat,
+        inputs=[chatbot],
+        outputs=[chatbot, user_input, star_toggle_btn, current_term_state]
+    ).then(
+        fn=lambda: [],
+        outputs=[history_display]
+    )
+    
+    # 직무분야 네비게이션
+    category_nav_btn.click(
+        fn=show_category_buttons,
+        outputs=[category_dropdown]
+    ).then(
+        fn=lambda: gr.update(visible=False),
+        outputs=[alphabet_dropdown]
+    )
+    
+    category_dropdown.change(
+        fn=filter_by_category,
+        inputs=[category_dropdown, chatbot],
+        outputs=[chatbot, user_input]
+    ).then(
+        fn=lambda c: c[-5:] if len(c) > 5 else c,
+        inputs=[chatbot],
+        outputs=[history_display]
+    )
+    
+    # 알파벳·가나다순 네비게이션
+    alphabet_nav_btn.click(
+        fn=lambda: gr.update(visible=True),
+        outputs=[alphabet_dropdown]
+    ).then(
+        fn=lambda: gr.update(visible=False),
+        outputs=[category_dropdown]
+    )
+    
+    alphabet_dropdown.change(
+        fn=filter_by_alphabet,
+        inputs=[alphabet_dropdown, chatbot],
+        outputs=[chatbot, user_input]
+    ).then(
+        fn=lambda c: c[-5:] if len(c) > 5 else c,
+        inputs=[chatbot],
+        outputs=[history_display]
+    )
+    
+    # 즐겨찾기 토글
+    star_toggle_btn.click(
+        fn=toggle_favorite,
+        inputs=[current_term_state, favorites_state],
+        outputs=[favorites_state, star_toggle_btn, fav_status]
+    )
+    
+    # 즐겨찾기 보기
+    fav_view_btn.click(
+        fn=show_favorites,
+        inputs=[favorites_state, chatbot],
+        outputs=[chatbot, user_input]
+    ).then(
+        fn=lambda c: c[-5:] if len(c) > 5 else c,
+        inputs=[chatbot],
+        outputs=[history_display]
+    )
+
+# 앱 실행
+if __name__ == "__main__":
+    demo.launch(server_name="0.0.0.0", server_port=5000)
