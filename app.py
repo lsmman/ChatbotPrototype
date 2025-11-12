@@ -390,9 +390,9 @@ def filter_by_category(category, favorites):
         term = row["용어"]
         desc = row["설명"]
         
-        # 저장 여부에 따라 별 색상 결정
+        # 저장 여부에 따라 별 모양 결정
         is_saved = term in favorites
-        star_color = "#FCD34D" if is_saved else "#FFFFFF"
+        star_icon = "⭐" if is_saved else "☆"
         
         # 각 용어를 카드 형식으로 표시
         result += f'''
@@ -406,7 +406,7 @@ def filter_by_category(category, favorites):
                     <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                 </div>
                 <div style="margin-left: 12px;">
-                    <span class="star-toggle" data-term="{term}" style="font-size: 20px; color: {star_color}; cursor: pointer; user-select: none;">⭐</span>
+                    <span class="star-toggle" data-term="{term}" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
                 </div>
             </div>
         </div>
@@ -450,9 +450,9 @@ def filter_by_alphabet(filter_key, favorites):
             desc = entry["desc"]
             cat = entry["cat"] if entry["cat"] else "기타"
             
-            # 저장 여부에 따라 별 색상 결정
+            # 저장 여부에 따라 별 모양 결정
             is_saved = term_display in favorites
-            star_color = "#FCD34D" if is_saved else "#FFFFFF"
+            star_icon = "⭐" if is_saved else "☆"
             
             # 각 용어를 카드 형식으로 표시
             result += f'''
@@ -467,7 +467,7 @@ def filter_by_alphabet(filter_key, favorites):
                         <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                     </div>
                     <div style="margin-left: 12px;">
-                        <span class="star-toggle" data-term="{term_display}" style="font-size: 20px; color: {star_color}; cursor: pointer; user-select: none;">⭐</span>
+                        <span class="star-toggle" data-term="{term_display}" style="font-size: 20px; cursor: pointer; user-select: none;">{star_icon}</span>
                     </div>
                 </div>
             </div>
