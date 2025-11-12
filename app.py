@@ -485,6 +485,7 @@ CSS = """
 /* 헤더 로고 */
 .header-logo {
   margin-bottom: 20px !important;
+  text-align: center !important;
 }
 
 .header-logo img {
@@ -494,6 +495,7 @@ CSS = """
   object-fit: contain !important;
   display: block !important;
   margin: 0 auto !important;
+  text-align: center !important;
 }
 
 /* New Chat 버튼 (검은색 둥근 버튼) */
