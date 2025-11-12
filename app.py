@@ -484,8 +484,11 @@ def handle_dislike(current_term):
         return f"⚠️ 피드백 저장 중 오류가 발생했습니다."
 
 def handle_supplement():
-    """설명 보충하기"""
-    return "📨 설명 보충 요청이 접수되었습니다. 관리자가 검토 후 내용을 추가하겠습니다."
+    """설명 보충하기 - 입력창 플레이스홀더 변경"""
+    return (
+        "📨 용어 설명을 보충해주세요.",  # feedback_status
+        gr.update(placeholder="용어 설명을 보충해주세요")  # user_input
+    )
 
 def add_term_to_favorites(term_name, favorites):
     """드롭다운에서 선택한 용어를 즐겨찾기에 추가"""
@@ -1188,24 +1191,36 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     )
     
     # 검색
+    def search_with_placeholder_reset(query, chat_history, favorites):
+        """검색 후 플레이스홀더 원래대로 복원"""
+        result = search_and_add_to_chat(query, chat_history, favorites)
+        # result: (chatbot, user_input, feedback_row, current_term_state, star_toggle_btn)
+        return (
+            result[0],  # chatbot
+            gr.update(value="", placeholder="COSWORD에게 물어보기"),  # user_input (플레이스홀더 복원)
+            result[2],  # feedback_row
+            result[3],  # current_term_state
+            result[4]   # star_toggle_btn
+        )
+    
     send_btn.click(
-        fn=search_and_add_to_chat,
+        fn=search_with_placeholder_reset,
         inputs=[user_input, chatbot, favorites_state],
         outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
     )
     
     user_input.submit(
-        fn=search_and_add_to_chat,
+        fn=search_with_placeholder_reset,
         inputs=[user_input, chatbot, favorites_state],
         outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
     )
     
     # New Chat (홈 화면으로 복귀)
     def reset_to_home(chat_history):
-        """홈 화면으로 복귀"""
+        """홈 화면으로 복귀 - 플레이스홀더도 원래대로 복원"""
         return (
             [],  # chatbot
-            "",  # user_input
+            gr.update(value="", placeholder="COSWORD에게 물어보기"),  # user_input (플레이스홀더 복원)
             gr.update(visible=False),  # feedback_row
             "",  # current_term_state
             gr.update(value="⭐ 나의 용어 저장"),  # star_toggle_btn
@@ -1235,7 +1250,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     
     supplement_btn.click(
         fn=handle_supplement,
-        outputs=[feedback_status]
+        outputs=[feedback_status, user_input]
     )
     
     # 직무분야 네비게이션 (채팅창 숨기고 카테고리 그리드 표시)
