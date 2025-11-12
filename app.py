@@ -580,6 +580,9 @@ def show_favorites(favorites):
             desc = entry["desc"]
             cat = entry["cat"] if entry["cat"] else "기타"
             
+            # JavaScript 안전을 위해 용어명 이스케이프
+            term_escaped = term_display.replace("'", "\\'").replace('"', '\\"')
+            
             # 각 용어를 카드 형식으로 표시
             result += f'''
             <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; position: relative;">
@@ -593,7 +596,7 @@ def show_favorites(favorites):
                         <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
                     </div>
                     <div style="margin-left: 12px;">
-                        <span style="font-size: 20px; color: #EF4444;">⭐</span>
+                        <span class="star-toggle" data-term="{term_escaped}" onclick="toggleStar('{term_escaped}', this)" style="cursor: pointer; font-size: 24px; user-select: none;">⭐</span>
                     </div>
                 </div>
             </div>
@@ -601,6 +604,15 @@ def show_favorites(favorites):
     
     result += '</div>'
     return result
+
+def show_favorites_from_json(favorites_json):
+    """localStorage에서 받은 JSON 문자열로 즐겨찾기 표시"""
+    import json
+    try:
+        favorites = json.loads(favorites_json) if favorites_json else []
+    except:
+        favorites = []
+    return show_favorites(favorites)
 
 # ===== 8) UI 스타일 정의 =====
 CSS = """
@@ -765,15 +777,53 @@ button.bookmark-btn-top:hover {
   background: #f3f4f6 !important;
 }
 
+/* 테마 토글 버튼 */
+button.theme-toggle-btn {
+  background: white !important;
+  color: #000000 !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  font-size: 18px !important;
+  min-width: 48px !important;
+  float: right !important;
+  margin-left: auto !important;
+  margin-right: 8px !important;
+}
+
+button.theme-toggle-btn:hover {
+  background: #f3f4f6 !important;
+}
+
+/* CSS 변수로 테마 팔레트 정의 */
+:root {
+  --chat-bg: #000000;
+  --chat-text: #FFFFFF;
+  --user-msg-bg: #FFFFFF;
+  --user-msg-text: #000000;
+  --ai-msg-bg: #1F2937;
+  --ai-msg-text: #FFFFFF;
+}
+
+/* 라이트 모드 */
+body.light-mode {
+  --chat-bg: #FFFFFF !important;
+  --chat-text: #000000 !important;
+  --user-msg-bg: #F3F4F6 !important;
+  --user-msg-text: #000000 !important;
+  --ai-msg-bg: #F9FAFB !important;
+  --ai-msg-text: #1F2937 !important;
+}
+
 /* 메인 영역 */
 .main-area {
-  background: #000000 !important;
+  background: var(--chat-bg) !important;
 }
 
 /* 채팅 영역 배경 */
 .chat-area,
 [data-testid="column"] {
-  background: #000000 !important;
+  background: var(--chat-bg) !important;
 }
 
 /* 검색창 (상단) */
@@ -872,7 +922,7 @@ button[variant="primary"]:hover {
 
 /* 피드백 버튼 영역 */
 .feedback-row {
-  background: #000000 !important;
+  background: var(--chat-bg) !important;
   padding: 0 32px 20px 32px !important;
   margin: 0 !important;
 }
@@ -907,8 +957,8 @@ button[size="sm"]:hover {
 .chatbot .message-row,
 .chatbot [data-testid="chatbot"],
 [data-testid="chatbot"] {
-  background: #000000 !important;
-  background-color: #000000 !important;
+  background: var(--chat-bg) !important;
+  background-color: var(--chat-bg) !important;
 }
 
 .chatbot {
@@ -941,13 +991,13 @@ button[aria-label="copy"],
   margin-bottom: 4px !important;
 }
 
-/* 사용자 메시지 (말풍선 없음, 흰색 글자) */
+/* 사용자 메시지 (말풍선 없음, 테마별 색상) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
 .message.user {
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: var(--chat-text) !important;
   border-radius: 0 !important;
   padding: 8px 0 !important;
   max-width: 100% !important;
@@ -975,16 +1025,16 @@ button[aria-label="copy"],
 [data-testid="user-message"] *,
 .message.user * {
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: var(--chat-text) !important;
 }
 
-/* AI 메시지 (말풍선 없음, 흰색 글자) */
+/* AI 메시지 (말풍선 없음, 테마별 색상) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
 .message.bot {
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: var(--chat-text) !important;
   border-radius: 0 !important;
   padding: 8px 0 !important;
   max-width: 100% !important;
@@ -1012,7 +1062,7 @@ button[aria-label="copy"],
 [data-testid="bot-message"] *,
 .message.bot * {
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: var(--chat-text) !important;
 }
 
 /* 아바타 컨테이너 원형 제거 및 크기 설정 */
@@ -1125,45 +1175,186 @@ button[aria-label="copy"],
 
 JAVASCRIPT = """
 <script type="text/javascript">
-// 별 클릭 핸들러 함수
-window.toggleStar = function(term, element) {
-    // 즉시 별 토글 (UI 피드백)
-    if (element.textContent.trim() === '☆') {
-        element.textContent = '⭐';
+// localStorage 키
+const FAVORITES_KEY = 'cosword_favorites';
+const THEME_KEY = 'cosword_theme';
+
+// 테마 관리
+function getTheme() {
+    return localStorage.getItem(THEME_KEY) || 'dark';
+}
+
+function setTheme(theme) {
+    localStorage.setItem(THEME_KEY, theme);
+    applyTheme(theme);
+}
+
+function applyTheme(theme) {
+    if (theme === 'light') {
+        document.body.classList.add('light-mode');
     } else {
-        element.textContent = '☆';
+        document.body.classList.remove('light-mode');
     }
-    
-    // Hidden input에 용어명 설정
-    let hiddenInput = document.querySelector('#hidden_star_term textarea');
-    if (!hiddenInput) {
-        hiddenInput = document.querySelector('#hidden_star_term input');
-    }
-    
-    if (hiddenInput) {
-        hiddenInput.value = term;
-        hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
-        hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
-        
-        // Hidden button 클릭
-        setTimeout(() => {
-            let hiddenButton = document.querySelector('#hidden_star_btn button');
-            if (!hiddenButton) {
-                hiddenButton = document.querySelector('#hidden_star_btn');
-            }
-            if (hiddenButton) {
-                hiddenButton.click();
-            } else {
-                console.log('Hidden button not found');
-            }
-        }, 100);
-    } else {
-        console.log('Hidden input not found, searching...');
-        console.log('Textarea:', document.querySelector('#hidden_star_term textarea'));
-        console.log('Input:', document.querySelector('#hidden_star_term input'));
-        console.log('All #hidden_star_term:', document.querySelectorAll('[id*="hidden_star_term"]'));
+    updateThemeButton(theme);
+}
+
+function updateThemeButton(theme) {
+    const btn = document.querySelector('#theme_toggle_btn button') || 
+                document.querySelector('#theme_toggle_btn');
+    if (btn) {
+        btn.textContent = theme === 'light' ? '☀️' : '🌙';
     }
 }
+
+function toggleTheme() {
+    const currentTheme = getTheme();
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+}
+
+// 페이지 로드 시 저장된 테마 적용 (깜빡임 방지)
+(function() {
+    const savedTheme = getTheme();
+    applyTheme(savedTheme);
+})();
+
+// localStorage 기반 즐겨찾기 관리
+
+// 즐겨찾기 가져오기
+function getFavorites() {
+    const stored = localStorage.getItem(FAVORITES_KEY);
+    return stored ? JSON.parse(stored) : [];
+}
+
+// 즐겨찾기 저장
+function saveFavorites(favorites) {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+}
+
+// 즐겨찾기 추가/제거
+function toggleFavorite(term) {
+    const favorites = getFavorites();
+    const index = favorites.indexOf(term);
+    
+    if (index > -1) {
+        favorites.splice(index, 1);
+    } else {
+        favorites.push(term);
+    }
+    
+    saveFavorites(favorites);
+    return favorites.includes(term);
+}
+
+// 즐겨찾기 확인
+function isFavorite(term) {
+    return getFavorites().includes(term);
+}
+
+// 별 클릭 핸들러 함수 - localStorage 기반
+window.toggleStar = function(term, element) {
+    // localStorage에서 토글
+    const isFav = toggleFavorite(term);
+    
+    // UI 업데이트
+    element.textContent = isFav ? '⭐' : '☆';
+    
+    // 현재 보고 있는 페이지가 즐겨찾기 페이지라면 새로고침
+    const favoritesGrid = document.querySelector('#favorites_grid');
+    if (favoritesGrid && favoritesGrid.style.display !== 'none') {
+        updateFavoritesDisplay();
+    }
+}
+
+// 페이지 로드 시 모든 별 상태 업데이트
+function updateAllStars() {
+    const favorites = getFavorites();
+    document.querySelectorAll('.star-toggle').forEach(star => {
+        const term = star.getAttribute('data-term');
+        if (term && favorites.includes(term)) {
+            star.textContent = '⭐';
+        } else {
+            star.textContent = '☆';
+        }
+    });
+}
+
+// 즐겨찾기 목록 표시 업데이트
+function updateFavoritesDisplay() {
+    const favorites = getFavorites();
+    const displayElement = document.querySelector('#favorites_list_display');
+    
+    if (!displayElement) return;
+    
+    if (favorites.length === 0) {
+        displayElement.innerHTML = '<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 저장된 용어가 없습니다.</div>';
+        return;
+    }
+    
+    // Hidden input에 즐겨찾기 목록 전달하여 서버에서 HTML 생성
+    const hiddenInput = document.querySelector('#favorites_loader_input textarea') || 
+                       document.querySelector('#favorites_loader_input input');
+    const hiddenButton = document.querySelector('#favorites_loader_btn button') || 
+                        document.querySelector('#favorites_loader_btn');
+    
+    if (hiddenInput && hiddenButton) {
+        hiddenInput.value = JSON.stringify(favorites);
+        hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+        setTimeout(() => hiddenButton.click(), 50);
+    }
+}
+
+// DOM 변경 감지하여 별 상태 업데이트 및 즐겨찾기 페이지 감지
+const observer = new MutationObserver((mutations) => {
+    updateAllStars();
+    
+    // 즐겨찾기 그리드가 표시되면 자동으로 로드
+    const favoritesGrid = document.querySelector('#favorites_grid');
+    if (favoritesGrid && favoritesGrid.style.display !== 'none') {
+        // 이미 로딩된 상태가 아니라면 로드
+        const displayElement = document.querySelector('#favorites_list_display');
+        if (displayElement && displayElement.innerHTML.includes('로딩 중')) {
+            updateFavoritesDisplay();
+        }
+    }
+});
+
+// 페이지 로드 시 초기화
+document.addEventListener('DOMContentLoaded', () => {
+    updateAllStars();
+    
+    // DOM 변경 감지 시작
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style']
+    });
+});
+
+// Gradio 로드 후 초기화
+setTimeout(() => {
+    updateAllStars();
+    applyTheme(getTheme());  // 테마 재적용
+    
+    // 테마 토글 버튼 이벤트 리스너
+    const themeBtn = document.querySelector('#theme_toggle_btn button') || 
+                     document.querySelector('#theme_toggle_btn');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleTheme();
+        });
+    }
+    
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style']
+    });
+}, 1000);
 </script>
 """
 
@@ -1216,12 +1407,19 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                         container=False,
                         elem_classes="header-logo"
                     )
-                with gr.Column(scale=1, min_width=60):
-                    # 우측 상단 북마크 버튼
-                    fav_view_btn = gr.Button(
-                        "⭐",
-                        elem_classes="bookmark-btn-top"
-                    )
+                with gr.Column(scale=1, min_width=120):
+                    with gr.Row():
+                        # 테마 토글 버튼
+                        theme_toggle_btn = gr.Button(
+                            "🌙",
+                            elem_id="theme_toggle_btn",
+                            elem_classes="theme-toggle-btn"
+                        )
+                        # 우측 상단 북마크 버튼
+                        fav_view_btn = gr.Button(
+                            "⭐",
+                            elem_classes="bookmark-btn-top"
+                        )
             
             # ② New Chat 버튼 (전체 너비)
             new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
@@ -1337,6 +1535,24 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                 hidden_star_btn = gr.Button(
                     "Toggle",
                     elem_id="hidden_star_btn",
+                    size="sm",
+                    scale=0,
+                    min_width=1
+                )
+            
+            # Hidden components for favorites loader
+            with gr.Row(visible=True, elem_classes="hidden-components", elem_id="favorites-loader"):
+                favorites_loader_input = gr.Textbox(
+                    value="",
+                    elem_id="favorites_loader_input",
+                    container=False,
+                    show_label=False,
+                    scale=0,
+                    min_width=1
+                )
+                favorites_loader_btn = gr.Button(
+                    "Load",
+                    elem_id="favorites_loader_btn",
                     size="sm",
                     scale=0,
                     min_width=1
@@ -1522,20 +1738,26 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
     )
     
     # 즐겨찾기 보기 (그리드 전환)
-    def show_favorites_grid(favorites):
-        """즐겨찾기 그리드 표시"""
-        html_content = show_favorites(favorites)
+    def show_favorites_grid():
+        """즐겨찾기 그리드 표시 (localStorage 기반)"""
         return (
             gr.update(visible=False),  # chat_area
             gr.update(visible=False),  # category_grid
             gr.update(visible=False),  # alphabet_grid
             gr.update(visible=True),   # favorites_grid
-            html_content               # favorites_list_display
+            '<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 로딩 중...</div>'  # favorites_list_display
         )
+    
+    # favorites_loader 이벤트 (localStorage에서 받은 데이터로 HTML 생성)
+    favorites_loader_btn.click(
+        fn=show_favorites_from_json,
+        inputs=[favorites_loader_input],
+        outputs=[favorites_list_display]
+    )
     
     fav_view_btn.click(
         fn=show_favorites_grid,
-        inputs=[favorites_state],
+        inputs=[],
         outputs=[chat_area, category_grid, alphabet_grid, favorites_grid, favorites_list_display]
     )
 
