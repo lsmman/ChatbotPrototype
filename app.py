@@ -704,80 +704,63 @@ button[variant="primary"] {
 }
 
 /* 챗봇 컨테이너 배경 하얀색 */
-.chatbot, 
-[data-testid="chatbot"],
-.gradio-chatbot,
-.chatbot div,
-.chatbot > div > div,
-.chatbot .wrap,
-.chatbot .contain {
-  background: white !important;
-  background-color: white !important;
-}
-
 .chatbot {
+  background: white !important;
   border-radius: 16px !important;
   padding: 20px !important;
   border: 1px solid #e5e7eb !important;
 }
 
-/* 모든 내부 요소도 하얀색 배경 */
-.chatbot * {
-  background-color: transparent !important;
-}
-
-/* 메시지 컨테이너 */
-.message-wrap,
-.message-row,
-.user-row,
-.bot-row {
-  background: transparent !important;
-}
-
-/* 사용자 메시지 (회색 배경, 검정 글자, 글자수에 맞게 크기 조정) */
+/* 사용자 메시지 (회색 말풍선, 검정 글자) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
-.message.user {
-  background: #F3F4F6 !important;
-  background-color: #F3F4F6 !important;
+.message.user,
+.message.user > p,
+.message.user > div {
+  background: #E8ECF0 !important;
   color: #000000 !important;
-  border-radius: 16px 16px 4px 16px !important;
-  padding: 12px 16px !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+  border-radius: 18px 18px 4px 18px !important;
+  padding: 10px 14px !important;
   max-width: fit-content !important;
   width: auto !important;
   display: inline-block !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .user-row .message *,
 .user .message *,
 [data-testid="user-message"] *,
 .message.user * {
+  background: transparent !important;
   color: #000000 !important;
 }
 
-/* AI 메시지 (분홍 배경, 핑크 글자, 글자수에 맞게 크기 조정) */
+/* AI 메시지 (연한 회색 말풍선, 검정 글자) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
-.message.bot {
-  background: #FEE2E2 !important;
-  background-color: #FEE2E2 !important;
-  color: #EF4444 !important;
-  border-radius: 16px 16px 16px 4px !important;
-  padding: 12px 16px !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+.message.bot,
+.message.bot > p,
+.message.bot > div {
+  background: #F5F5F5 !important;
+  color: #000000 !important;
+  border-radius: 18px 18px 18px 4px !important;
+  padding: 10px 14px !important;
   max-width: 80% !important;
   width: auto !important;
   display: inline-block !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .bot-row .message *,
 .bot .message *,
 [data-testid="bot-message"] *,
 .message.bot * {
-  color: #EF4444 !important;
+  background: transparent !important;
+  color: #000000 !important;
 }
 
 /* 아바타 이미지 스타일 (원형 배경 제거) */
