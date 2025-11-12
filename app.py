@@ -736,8 +736,18 @@ button[variant="primary"]:hover {
 }
 
 /* 챗봇 컨테이너 배경 하얀색 */
-.chatbot {
+.chatbot,
+.chatbot > *,
+.chatbot .pending,
+.chatbot .message-wrap,
+.chatbot .message-row,
+.chatbot [data-testid="chatbot"],
+[data-testid="chatbot"] {
   background: white !important;
+  background-color: white !important;
+}
+
+.chatbot {
   border-radius: 16px !important;
   padding: 20px !important;
   border: 1px solid #e5e7eb !important;
