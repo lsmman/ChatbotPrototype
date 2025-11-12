@@ -469,7 +469,7 @@ def filter_by_alphabet(filter_key):
     return result
 
 # ===== 7) 피드백 및 즐겨찾기 관리 =====
-def save_feedback_to_db(term, feedback_type):
+def save_feedback_to_db(term, feedback_type, supplement_text=None):
     """피드백 데이터베이스에 저장"""
     import os
     import psycopg2
@@ -477,10 +477,18 @@ def save_feedback_to_db(term, feedback_type):
     try:
         conn = psycopg2.connect(os.environ['DATABASE_URL'])
         cur = conn.cursor()
-        cur.execute(
-            "INSERT INTO feedback (term, feedback_type) VALUES (%s, %s)",
-            (term, feedback_type)
-        )
+        
+        if supplement_text:
+            cur.execute(
+                "INSERT INTO feedback (term, feedback_type, supplement_text) VALUES (%s, %s, %s)",
+                (term, feedback_type, supplement_text)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO feedback (term, feedback_type) VALUES (%s, %s)",
+                (term, feedback_type)
+            )
+        
         conn.commit()
         cur.close()
         conn.close()
@@ -1263,8 +1271,8 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         """검색 후 플레이스홀더 원래대로 복원"""
         # 보충 모드일 때
         if supplement_mode and query:
-            # 보충 내용을 데이터베이스에 저장
-            save_feedback_to_db(current_term, 'supplement')
+            # 보충 내용을 데이터베이스에 저장 (텍스트 포함)
+            save_feedback_to_db(current_term, 'supplement', query)
             
             return (
                 chat_history,  # chatbot (변경 없음)
