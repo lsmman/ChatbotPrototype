@@ -512,23 +512,45 @@ def toggle_favorite(current_term, favorites):
         favorites.append(current_term)
         return favorites, gr.update(value="✓ 저장됨"), f"✅ '{current_term}' 나만의 용어집에 저장되었습니다!"
 
-def show_favorites(favorites, chat_history):
-    """즐겨찾기 목록 표시"""
+def show_favorites(favorites):
+    """즐겨찾기 목록을 카드 형식으로 표시"""
     if not favorites:
-        result = "⭐ 저장된 즐겨찾기가 없습니다."
-    else:
-        result = "### ⭐ 나만의 용어집\n\n"
-        for term in favorites:
-            # 용어 정보 가져오기
-            q_key = normalize_search_key(term)
-            if q_key in term_index:
-                entry = term_index[q_key][0]
-                cat = entry["cat"] if entry["cat"] else "기타"
-                result += f"**■ {term}**  \n분류: {cat}\n\n"
+        return '<div style="padding: 20px; text-align: center; color: #6B7280;">⭐ 저장된 용어가 없습니다.</div>'
     
-    chat_history.append({"role": "user", "content": "나의 용어집"})
-    chat_history.append({"role": "assistant", "content": result})
-    return chat_history, ""
+    # HTML 카드 형식으로 렌더링
+    result = '<div style="padding: 10px;">'
+    result += '<h3 style="color: #EF4444; margin-bottom: 20px;">⭐ 나만의 용어집</h3>'
+    
+    for term in favorites:
+        # 용어 정보 가져오기
+        q_key = normalize_search_key(term)
+        if q_key in term_index:
+            entry = term_index[q_key][0]
+            term_display = entry["term"]
+            desc = entry["desc"]
+            cat = entry["cat"] if entry["cat"] else "기타"
+            
+            # 각 용어를 카드 형식으로 표시
+            result += f'''
+            <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; position: relative;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                            <span style="width: 8px; height: 8px; background: #EF4444; border-radius: 50%; display: inline-block; margin-right: 8px;"></span>
+                            <h4 style="color: #EF4444; margin: 0; font-size: 16px; font-weight: 600;">{term_display}</h4>
+                        </div>
+                        <p style="color: #6B7280; margin: 0 0 8px 0; font-size: 12px;">📁 {cat}</p>
+                        <p style="color: #1F2937; margin: 0; font-size: 14px; line-height: 1.6;">{desc}</p>
+                    </div>
+                    <div style="margin-left: 12px;">
+                        <span style="font-size: 20px; color: #EF4444;">⭐</span>
+                    </div>
+                </div>
+            </div>
+            '''
+    
+    result += '</div>'
+    return result
 
 # ===== 8) UI 스타일 정의 =====
 CSS = """
@@ -1178,6 +1200,16 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     alpha_btn_7 = gr.Button("ㅈ-ㅊ", scale=1)
                     alpha_btn_8 = gr.Button("ㅋ-ㅌ", scale=1)
                     alpha_btn_9 = gr.Button("ㅍ-ㅎ", scale=1)
+            
+            # 나만의 용어집 그리드
+            with gr.Column(visible=False) as favorites_grid:
+                gr.Markdown("### ⭐ 나만의 용어집")
+                
+                # 용어 목록 표시 영역 (스크롤 가능)
+                favorites_list_display = gr.HTML(
+                    "",
+                    elem_classes="term-list-scroll"
+                )
     
     # ===== 이벤트 바인딩 =====
     
@@ -1230,13 +1262,14 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
             gr.update(value="⭐ 나의 용어 저장"),  # star_toggle_btn
             gr.update(visible=True),  # chat_area
             gr.update(visible=False),  # category_grid
-            gr.update(visible=False)  # alphabet_grid
+            gr.update(visible=False),  # alphabet_grid
+            gr.update(visible=False)  # favorites_grid
         )
     
     new_chat_btn.click(
         fn=reset_to_home,
         inputs=[chatbot],
-        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn, chat_area, category_grid, alphabet_grid]
+        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn, chat_area, category_grid, alphabet_grid, favorites_grid]
     )
     
     # 피드백 버튼들
@@ -1306,11 +1339,22 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         outputs=[favorites_state, star_toggle_btn, feedback_status]
     )
     
-    # 즐겨찾기 보기
+    # 즐겨찾기 보기 (그리드 전환)
+    def show_favorites_grid(favorites):
+        """즐겨찾기 그리드 표시"""
+        html_content = show_favorites(favorites)
+        return (
+            gr.update(visible=False),  # chat_area
+            gr.update(visible=False),  # category_grid
+            gr.update(visible=False),  # alphabet_grid
+            gr.update(visible=True),   # favorites_grid
+            html_content               # favorites_list_display
+        )
+    
     fav_view_btn.click(
-        fn=show_favorites,
-        inputs=[favorites_state, chatbot],
-        outputs=[chatbot, user_input]
+        fn=show_favorites_grid,
+        inputs=[favorites_state],
+        outputs=[chat_area, category_grid, alphabet_grid, favorites_grid, favorites_list_display]
     )
 
 # 앱 실행
