@@ -512,8 +512,9 @@ def handle_dislike(current_term):
 def handle_supplement():
     """설명 보충하기 - 입력창 플레이스홀더 변경"""
     return (
-        "용어 설명을 보충했습니다.",  # feedback_status
-        gr.update(placeholder="용어 설명을 보충해주세요")  # user_input
+        "",  # feedback_status (메시지 없음)
+        gr.update(placeholder="용어 설명을 보충해주세요"),  # user_input
+        True  # supplement_mode (보충 모드 활성화)
     )
 
 def add_term_to_favorites(term_name, favorites):
@@ -1107,6 +1108,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     chat_state = gr.State([])
     favorites_state = gr.State([])
     current_term_state = gr.State(None)
+    supplement_mode_state = gr.State(False)
     
     # 파일 업로드 (조건부 표시)
     with gr.Row(visible=True) as upload_section:
@@ -1257,8 +1259,21 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     )
     
     # 검색
-    def search_with_placeholder_reset(query, chat_history, favorites):
+    def search_with_placeholder_reset(query, chat_history, favorites, supplement_mode):
         """검색 후 플레이스홀더 원래대로 복원"""
+        # 보충 모드일 때
+        if supplement_mode:
+            return (
+                chat_history,  # chatbot (변경 없음)
+                gr.update(value="", placeholder="COSWORD에 물어보세요"),  # user_input (플레이스홀더 복원)
+                gr.update(),  # feedback_row (변경 없음)
+                gr.update(),  # current_term_state (변경 없음)
+                gr.update(),  # star_toggle_btn (변경 없음)
+                False,  # supplement_mode (비활성화)
+                "용어 설명을 보충했습니다."  # feedback_status
+            )
+        
+        # 일반 검색 모드
         result = search_and_add_to_chat(query, chat_history, favorites)
         # result: (chatbot, user_input, feedback_row, current_term_state, star_toggle_btn)
         return (
@@ -1266,19 +1281,21 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
             gr.update(value="", placeholder="COSWORD에 물어보세요"),  # user_input (플레이스홀더 복원)
             result[2],  # feedback_row
             result[3],  # current_term_state
-            result[4]   # star_toggle_btn
+            result[4],  # star_toggle_btn
+            False,  # supplement_mode (비활성화)
+            ""  # feedback_status (일반 검색 시에는 빈 문자열)
         )
     
     send_btn.click(
         fn=search_with_placeholder_reset,
-        inputs=[user_input, chatbot, favorites_state],
-        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
+        inputs=[user_input, chatbot, favorites_state, supplement_mode_state],
+        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn, supplement_mode_state, feedback_status]
     )
     
     user_input.submit(
         fn=search_with_placeholder_reset,
-        inputs=[user_input, chatbot, favorites_state],
-        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
+        inputs=[user_input, chatbot, favorites_state, supplement_mode_state],
+        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn, supplement_mode_state, feedback_status]
     )
     
     # New Chat (홈 화면으로 복귀)
@@ -1317,7 +1334,7 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     
     supplement_btn.click(
         fn=handle_supplement,
-        outputs=[feedback_status, user_input]
+        outputs=[feedback_status, user_input, supplement_mode_state]
     )
     
     # 직무분야 네비게이션 (채팅창 숨기고 카테고리 그리드 표시)
