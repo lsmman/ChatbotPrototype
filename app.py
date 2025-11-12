@@ -1259,15 +1259,18 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     )
     
     # 검색
-    def search_with_placeholder_reset(query, chat_history, favorites, supplement_mode):
+    def search_with_placeholder_reset(query, chat_history, favorites, supplement_mode, current_term):
         """검색 후 플레이스홀더 원래대로 복원"""
         # 보충 모드일 때
-        if supplement_mode:
+        if supplement_mode and query:
+            # 보충 내용을 데이터베이스에 저장
+            save_feedback_to_db(current_term, 'supplement')
+            
             return (
                 chat_history,  # chatbot (변경 없음)
                 gr.update(value="", placeholder="COSWORD에 물어보세요"),  # user_input (플레이스홀더 복원)
                 gr.update(),  # feedback_row (변경 없음)
-                gr.update(),  # current_term_state (변경 없음)
+                current_term,  # current_term_state (유지)
                 gr.update(),  # star_toggle_btn (변경 없음)
                 False,  # supplement_mode (비활성화)
                 "용어 설명을 보충했습니다."  # feedback_status
@@ -1288,13 +1291,13 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     
     send_btn.click(
         fn=search_with_placeholder_reset,
-        inputs=[user_input, chatbot, favorites_state, supplement_mode_state],
+        inputs=[user_input, chatbot, favorites_state, supplement_mode_state, current_term_state],
         outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn, supplement_mode_state, feedback_status]
     )
     
     user_input.submit(
         fn=search_with_placeholder_reset,
-        inputs=[user_input, chatbot, favorites_state, supplement_mode_state],
+        inputs=[user_input, chatbot, favorites_state, supplement_mode_state, current_term_state],
         outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn, supplement_mode_state, feedback_status]
     )
     
