@@ -719,7 +719,7 @@ button[variant="primary"] {
   background: #E8ECF0 !important;
   color: #000000 !important;
   border-radius: 18px 18px 4px 18px !important;
-  padding: 10px 16px !important;
+  padding: 12px !important;
   max-width: fit-content !important;
   width: auto !important;
   display: inline-flex !important;
@@ -756,7 +756,7 @@ button[variant="primary"] {
   background: #FEE2E2 !important;
   color: #000000 !important;
   border-radius: 18px 18px 18px 4px !important;
-  padding: 10px 16px !important;
+  padding: 12px !important;
   max-width: 80% !important;
   width: auto !important;
   display: inline-flex !important;
