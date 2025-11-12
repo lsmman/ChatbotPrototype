@@ -370,10 +370,10 @@ def show_category_buttons():
         return gr.update(visible=False)
     return gr.update(visible=True, choices=CATEGORIES)
 
-def filter_by_category(category, chat_history):
+def filter_by_category(category):
     """선택한 카테고리의 용어 목록을 카드 형식으로 표시하고 드롭다운 업데이트"""
     if not category or df_std is None:
-        return chat_history, "", gr.update(choices=[])
+        return "", gr.update(choices=[])
     
     # 해당 카테고리의 모든 용어와 설명 가져오기
     category_data = df_std[df_std["분류"] == category]
@@ -407,9 +407,7 @@ def filter_by_category(category, chat_history):
     
     result += '</div>'
     
-    chat_history.append({"role": "user", "content": f"직무분야: {category}"})
-    chat_history.append({"role": "assistant", "content": result})
-    return chat_history, "", gr.update(choices=term_list)
+    return result, gr.update(choices=term_list)
 
 # ===== 6) 알파벳·가나다순 정렬 =====
 def filter_by_alphabet(filter_key, chat_history):
@@ -589,6 +587,16 @@ button.alphabet-img-btn {
 button.alphabet-img-btn:hover {
   background: #DC2626 !important;
   transform: translateY(-2px) !important;
+}
+
+/* 용어 목록 스크롤 영역 */
+.term-list-scroll {
+  max-height: 500px !important;
+  overflow-y: auto !important;
+  padding: 16px !important;
+  background: #f9fafb !important;
+  border-radius: 12px !important;
+  margin-top: 16px !important;
 }
 
 /* 북마크 버튼 (우측 상단) */
@@ -784,36 +792,38 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                 elem_classes="alphabet-img-btn"
             )
             
-            # 챗봇 영역
-            chatbot = gr.Chatbot(
-                label=None,
-                height=400,
-                show_copy_button=True,
-                type="messages",
-                show_label=False,
-                elem_classes="chatbot"
-            )
-            
-            # ⑤ 입력창 "COSWORD에게 물어보기"
-            with gr.Row():
-                user_input = gr.Textbox(
-                    placeholder="COSWORD에게 물어보기",
+            # 채팅 영역 (홈 화면)
+            with gr.Column(visible=True) as chat_area:
+                # 챗봇 영역
+                chatbot = gr.Chatbot(
+                    label=None,
+                    height=400,
+                    show_copy_button=True,
+                    type="messages",
                     show_label=False,
-                    container=False,
-                    elem_classes="chat-input",
-                    scale=10
+                    elem_classes="chatbot"
                 )
-                send_btn = gr.Button("💬", scale=0, variant="primary")
-            
-            # 피드백 버튼들 (답변 아래 표시)
-            with gr.Row(visible=False) as feedback_row:
-                like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
-                dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
-                supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
-                star_toggle_btn = gr.Button("⭐ 나의 용어 저장", size="sm", scale=1)
-            
-            # 피드백 상태 메시지
-            feedback_status = gr.Markdown("")
+                
+                # ⑤ 입력창 "COSWORD에게 물어보기"
+                with gr.Row():
+                    user_input = gr.Textbox(
+                        placeholder="COSWORD에게 물어보기",
+                        show_label=False,
+                        container=False,
+                        elem_classes="chat-input",
+                        scale=10
+                    )
+                    send_btn = gr.Button("💬", scale=0, variant="primary")
+                
+                # 피드백 버튼들 (답변 아래 표시)
+                with gr.Row(visible=False) as feedback_row:
+                    like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
+                    dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
+                    supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
+                    star_toggle_btn = gr.Button("⭐ 나의 용어 저장", size="sm", scale=1)
+                
+                # 피드백 상태 메시지
+                feedback_status = gr.Markdown("")
             
             # 직무분야별 버튼 그리드 (3x3)
             with gr.Column(visible=False) as category_grid:
@@ -830,6 +840,12 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     cat_btn_7 = gr.Button("IT", scale=1)
                     cat_btn_8 = gr.Button("경영관리", scale=1)
                     cat_btn_9 = gr.Button("HR", scale=1)
+                
+                # 용어 목록 표시 영역 (스크롤 가능)
+                term_list_display = gr.HTML(
+                    "",
+                    elem_classes="term-list-scroll"
+                )
                 
                 # 용어 즐겨찾기 추가 인터페이스
                 gr.Markdown("#### 💾 즐겨찾기에 추가")
@@ -886,11 +902,24 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
     )
     
-    # New Chat
+    # New Chat (홈 화면으로 복귀)
+    def reset_to_home(chat_history):
+        """홈 화면으로 복귀"""
+        return (
+            [],  # chatbot
+            "",  # user_input
+            gr.update(visible=False),  # feedback_row
+            "",  # current_term_state
+            gr.update(value="⭐ 나의 용어 저장"),  # star_toggle_btn
+            gr.update(visible=True),  # chat_area
+            gr.update(visible=False),  # category_grid
+            gr.update(visible=False)  # alphabet_grid
+        )
+    
     new_chat_btn.click(
-        fn=new_chat,
+        fn=reset_to_home,
         inputs=[chatbot],
-        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn]
+        outputs=[chatbot, user_input, feedback_row, current_term_state, star_toggle_btn, chat_area, category_grid, alphabet_grid]
     )
     
     # 피드백 버튼들
@@ -911,15 +940,14 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
         outputs=[feedback_status]
     )
     
-    # 직무분야 네비게이션 (그리드 토글)
-    def toggle_category_grid(current_visible):
-        """카테고리 그리드 토글"""
-        return gr.update(visible=not current_visible), gr.update(visible=False), not current_visible
+    # 직무분야 네비게이션 (채팅창 숨기고 카테고리 그리드 표시)
+    def show_category_grid():
+        """채팅창 숨기고 카테고리 그리드 표시"""
+        return gr.update(visible=False), gr.update(visible=True), gr.update(visible=False)
     
     category_nav_btn.click(
-        fn=toggle_category_grid,
-        inputs=[gr.State(False)],
-        outputs=[category_grid, alphabet_grid, gr.State()]
+        fn=show_category_grid,
+        outputs=[chat_area, category_grid, alphabet_grid]
     )
     
     # 카테고리 버튼 클릭 이벤트 (9개)
@@ -928,9 +956,8 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
     
     for btn, label in zip(cat_buttons, cat_labels):
         btn.click(
-            fn=lambda c, l=label: filter_by_category(l, c),
-            inputs=[chatbot],
-            outputs=[chatbot, user_input, term_selector]
+            fn=lambda l=label: filter_by_category(l),
+            outputs=[term_list_display, term_selector]
         )
     
     # 알파벳·가나다순 네비게이션 (그리드 토글)
