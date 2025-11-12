@@ -503,6 +503,21 @@ CSS = """
   font-size: 13px;
 }
 
+/* 로고 이미지 */
+.header-logo img {
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.sidebar-logo img {
+  object-fit: contain;
+}
+
+.header-subtitle {
+  text-align: center;
+}
+
 /* 버튼 스타일 */
 button.new-chat-btn {
   background: #EF4444 !important;
@@ -648,14 +663,20 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     current_term_state = gr.State(None)
     
     # 헤더
-    gr.HTML("""
-        <div style="text-align: center; padding: 20px 0 10px 0;">
-            <img src="/file=cosword_logo.png" alt="COSWORD" style="height: 80px; margin-bottom: 10px;">
-            <p style="color: #64748b; font-size: 15px; margin-top: 8px;">
-                실무 용어집 학습 챗봇 - 직무분야별 용어를 쉽게 찾아보세요
-            </p>
-        </div>
-    """)
+    with gr.Row():
+        with gr.Column(scale=1):
+            gr.Image(
+                "cosword_logo.png",
+                height=80,
+                show_label=False,
+                show_download_button=False,
+                container=False,
+                elem_classes="header-logo"
+            )
+    gr.Markdown(
+        "<p style='text-align: center; color: #64748b; font-size: 15px; margin-top: -10px;'>실무 용어집 학습 챗봇 - 직무분야별 용어를 쉽게 찾아보세요</p>",
+        elem_classes="header-subtitle"
+    )
     
     # 파일 업로드 (조건부 표시)
     with gr.Row(visible=True) as upload_section:
@@ -674,7 +695,14 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
         # 좌측 사이드바 (고정 너비)
         with sidebar_ui:
             with gr.Column(scale=2, min_width=280):
-                gr.HTML('<img src="/file=cosword_logo.png" alt="COSWORD" style="width: 200px; margin-bottom: 20px;">')
+                gr.Image(
+                    "cosword_logo.png",
+                    width=200,
+                    show_label=False,
+                    show_download_button=False,
+                    container=False,
+                    elem_classes="sidebar-logo"
+                )
                 
                 # New Chat 버튼
                 new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
