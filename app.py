@@ -730,14 +730,19 @@ def merge_excel_file(file):
             term_index[key].append(entry)
             added_count += 1
         
-        # DataFrame 재생성
-        all_entries = []
+        # DataFrame 재생성 (한글 컬럼명 사용)
+        all_entries_df = []
         for entries in term_index.values():
-            all_entries.extend(entries)
+            for e in entries:
+                all_entries_df.append({
+                    "용어": e["term"],
+                    "설명": e["desc"],
+                    "분류": e["cat"]
+                })
         
-        df_std = pd.DataFrame(all_entries)
-        ALL_TERMS = sorted(set([e["term"] for e in all_entries]))
-        CATEGORIES = sorted(set([e["cat"] for e in all_entries if e["cat"]]))
+        df_std = pd.DataFrame(all_entries_df)
+        ALL_TERMS = sorted(set([e["term"] for entries in term_index.values() for e in entries]))
+        CATEGORIES = sorted(set([e["cat"] for entries in term_index.values() for e in entries if e["cat"]]))
         
         stats_text = f"""
 ✅ 업로드 완료!
@@ -1436,6 +1441,50 @@ button.admin-page-btn:hover {
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4) !important;
 }
+
+/* 관리자 모달 */
+.admin-modal-container {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.7) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  z-index: 9999 !important;
+  padding: 20px !important;
+}
+
+.admin-modal-content {
+  background: white !important;
+  border-radius: 16px !important;
+  padding: 32px !important;
+  max-width: 500px !important;
+  width: 100% !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important;
+}
+
+.admin-dashboard-container {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.9) !important;
+  overflow-y: auto !important;
+  z-index: 9999 !important;
+  padding: 40px 20px !important;
+}
+
+.admin-dashboard-container > div {
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  background: white !important;
+  border-radius: 16px !important;
+  padding: 32px !important;
+}
 """
 
 JAVASCRIPT = """
@@ -1787,24 +1836,36 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                     elem_classes="term-list-scroll"
                 )
             
-            # 관리자 섹션
+            # 관리자 버튼
             gr.Markdown("---")
-            gr.Markdown("### 🔐 관리자 전용")
+            admin_open_btn = gr.Button(
+                "🔐 관리자 전용",
+                elem_classes="admin-page-btn",
+                size="lg"
+            )
             
-            with gr.Row():
-                admin_password_input = gr.Textbox(
-                    label="관리자 비밀번호",
-                    type="password",
-                    placeholder="비밀번호 입력...",
-                    scale=3
-                )
-                admin_login_btn = gr.Button("로그인", variant="primary", scale=1)
-            
-            admin_error = gr.Markdown("", visible=False)
+            # 관리자 모달 (숨김)
+            with gr.Column(visible=False, elem_classes="admin-modal-container") as admin_modal:
+                with gr.Column(elem_classes="admin-modal-content"):
+                    gr.Markdown("### 🔐 관리자 로그인")
+                    
+                    admin_password_input = gr.Textbox(
+                        label="비밀번호",
+                        type="password",
+                        placeholder="관리자 비밀번호 입력..."
+                    )
+                    
+                    with gr.Row():
+                        admin_login_btn = gr.Button("로그인", variant="primary", scale=1)
+                        admin_close_btn = gr.Button("취소", scale=1)
+                    
+                    admin_error = gr.Markdown("", visible=False)
             
             # 관리자 대시보드 (로그인 후 표시)
-            with gr.Column(visible=False) as admin_dashboard:
-                gr.Markdown("## 🛠️ 관리자 대시보드")
+            with gr.Column(visible=False, elem_classes="admin-dashboard-container") as admin_dashboard:
+                with gr.Row():
+                    gr.Markdown("## 🛠️ 관리자 대시보드")
+                    admin_dashboard_close_btn = gr.Button("❌ 닫기", size="sm", scale=0)
                 
                 with gr.Tabs():
                     # 탭 1: 피드백 조회
@@ -2118,18 +2179,32 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
     
     # ===== 관리자 섹션 이벤트 =====
     
+    # 관리자 모달 열기
+    admin_open_btn.click(
+        fn=lambda: gr.update(visible=True),
+        inputs=[],
+        outputs=[admin_modal]
+    )
+    
+    # 관리자 모달 닫기
+    admin_close_btn.click(
+        fn=lambda: (gr.update(visible=False), gr.update(value=""), gr.update(value="", visible=False)),
+        inputs=[],
+        outputs=[admin_modal, admin_password_input, admin_error]
+    )
+    
     # 관리자 로그인
     def admin_login(password):
         is_valid, dashboard_update, error_msg = verify_admin_password(password)
         if is_valid:
-            return dashboard_update, gr.update(value="", visible=False)
+            return dashboard_update, gr.update(visible=False), gr.update(value=""), gr.update(value="", visible=False)
         else:
-            return gr.update(visible=False), gr.update(value=error_msg, visible=True)
+            return gr.update(visible=False), gr.update(visible=True), gr.update(value=""), gr.update(value=error_msg, visible=True)
     
     admin_login_btn.click(
         fn=admin_login,
         inputs=[admin_password_input],
-        outputs=[admin_dashboard, admin_error]
+        outputs=[admin_dashboard, admin_modal, admin_password_input, admin_error]
     )
     
     # 피드백 새로고침
@@ -2165,6 +2240,13 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
         fn=merge_excel_file,
         inputs=[admin_excel_file],
         outputs=[upload_result, upload_stats]
+    )
+    
+    # 관리자 대시보드 닫기
+    admin_dashboard_close_btn.click(
+        fn=lambda: gr.update(visible=False),
+        inputs=[],
+        outputs=[admin_dashboard]
     )
 
 # 앱 실행
