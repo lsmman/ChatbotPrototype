@@ -765,6 +765,17 @@ button[variant="primary"] {
   color: #000000 !important;
 }
 
+/* 아바타 컨테이너 원형 제거 */
+.avatar-container,
+.avatar,
+[data-testid="avatar"] {
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 /* 아바타 이미지 스타일 (코스워드 캐릭터 크게) */
 .avatar-container img,
 .avatar img,
@@ -774,8 +785,10 @@ button[variant="primary"] {
   border-radius: 0 !important;
   object-fit: contain !important;
   background: transparent !important;
+  background-color: transparent !important;
   padding: 0 !important;
   box-shadow: none !important;
+  border: none !important;
 }
 
 /* 그리드 버튼 (직무분야, 알파벳) */
