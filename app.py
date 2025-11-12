@@ -749,28 +749,36 @@ button[variant="primary"]:hover {
 
 .chatbot {
   border-radius: 16px !important;
-  padding: 20px !important;
+  padding: 24px !important;
   border: none !important;
 }
 
-/* 사용자 메시지 (연회색 말풍선, 검정 글자, 왼쪽 정렬, 수직 중앙) */
+/* 메시지 행 간격 */
+.message-row,
+.user-row,
+.bot-row {
+  margin-bottom: 16px !important;
+}
+
+/* 사용자 메시지 (연회색 말풍선, 검정 글자) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
 .message.user {
   background: #E8ECF0 !important;
   color: #000000 !important;
-  border-radius: 18px 18px 4px 18px !important;
-  padding: 12px !important;
-  max-width: fit-content !important;
+  border-radius: 20px 20px 4px 20px !important;
+  padding: 14px 18px !important;
+  max-width: 70% !important;
   width: auto !important;
   display: inline-flex !important;
   align-items: center !important;
   border: none !important;
-  box-shadow: none !important;
-  line-height: 1.4 !important;
-  font-size: 14px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+  line-height: 1.6 !important;
+  font-size: 15px !important;
   text-align: left !important;
+  margin-bottom: 8px !important;
 }
 
 .user-row .message p,
@@ -778,7 +786,7 @@ button[variant="primary"]:hover {
 .message.user p {
   margin: 0 !important;
   padding: 0 !important;
-  line-height: 1.4 !important;
+  line-height: 1.6 !important;
   text-align: left !important;
 }
 
@@ -790,24 +798,25 @@ button[variant="primary"]:hover {
   color: #000000 !important;
 }
 
-/* AI 메시지 (분홍색 말풍선, 검정 글자, 왼쪽 정렬, 수직 중앙) */
+/* AI 메시지 (분홍색 말풍선, 검정 글자) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
 .message.bot {
   background: #FEE2E2 !important;
   color: #000000 !important;
-  border-radius: 18px 18px 18px 4px !important;
-  padding: 12px !important;
-  max-width: 80% !important;
+  border-radius: 20px 20px 20px 4px !important;
+  padding: 14px 18px !important;
+  max-width: 75% !important;
   width: auto !important;
   display: inline-flex !important;
   align-items: center !important;
   border: none !important;
-  box-shadow: none !important;
-  line-height: 1.4 !important;
-  font-size: 14px !important;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.08) !important;
+  line-height: 1.6 !important;
+  font-size: 15px !important;
   text-align: left !important;
+  margin-bottom: 8px !important;
 }
 
 .bot-row .message p,
@@ -815,7 +824,7 @@ button[variant="primary"]:hover {
 .message.bot p {
   margin: 0 !important;
   padding: 0 !important;
-  line-height: 1.4 !important;
+  line-height: 1.6 !important;
   text-align: left !important;
 }
 
