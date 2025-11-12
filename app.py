@@ -1171,6 +1171,30 @@ button[aria-label="copy"],
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* 관리자 페이지 버튼 */
+button.admin-page-btn {
+  background: #EF4444 !important;
+  color: white !important;
+  border-radius: 12px !important;
+  padding: 16px 32px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  margin-top: 20px !important;
+  width: 100% !important;
+  max-width: 400px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  display: block !important;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+  transition: all 0.2s ease !important;
+}
+
+button.admin-page-btn:hover {
+  background: #DC2626 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4) !important;
+}
 """
 
 JAVASCRIPT = """
@@ -1332,6 +1356,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+// 관리자 페이지 접근 (비밀번호 확인)
+function openAdminPage() {
+    const password = prompt('관리자 비밀번호를 입력하세요:');
+    
+    if (password === null) {
+        return; // 취소
+    }
+    
+    if (password === '112210083') {
+        // 비밀번호 맞음 - 관리자 페이지 열기 (새 탭)
+        const adminUrl = window.location.protocol + '//' + window.location.hostname + ':5001';
+        window.open(adminUrl, '_blank');
+    } else {
+        alert('❌ 비밀번호가 틀렸습니다.');
+    }
+}
+
 // Gradio 로드 후 초기화
 setTimeout(() => {
     updateAllStars();
@@ -1345,6 +1386,17 @@ setTimeout(() => {
             e.preventDefault();
             e.stopPropagation();
             toggleTheme();
+        });
+    }
+    
+    // 관리자 페이지 버튼 이벤트 리스너
+    const adminBtn = document.querySelector('#admin_page_btn button') || 
+                     document.querySelector('#admin_page_btn');
+    if (adminBtn) {
+        adminBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openAdminPage();
         });
     }
     
@@ -1521,6 +1573,15 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme, head=JAVASCRIPT) as demo:
                     "",
                     elem_classes="term-list-scroll"
                 )
+            
+            # 관리자 페이지 버튼
+            gr.Markdown("---")
+            admin_page_btn = gr.Button(
+                "🔐 관리자 페이지",
+                elem_id="admin_page_btn",
+                elem_classes="admin-page-btn",
+                size="lg"
+            )
             
             # Hidden components for star toggle
             with gr.Row(visible=True, elem_classes="hidden-components", elem_id="star-controls"):
