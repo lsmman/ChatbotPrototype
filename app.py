@@ -847,8 +847,19 @@ button[variant="primary"]:hover {
 .category-grid,
 .alphabet-grid {
   background: white !important;
+  background-color: white !important;
   padding: 20px !important;
   border-radius: 12px !important;
+}
+
+.category-grid > *,
+.alphabet-grid > *,
+.category-grid .block,
+.alphabet-grid .block,
+.category-grid [data-testid],
+.alphabet-grid [data-testid] {
+  background: white !important;
+  background-color: white !important;
 }
 
 /* 그리드 버튼 (직무분야, 알파벳) */
