@@ -8,7 +8,6 @@ import io
 import re
 import difflib
 import unicodedata
-from datetime import datetime
 import pandas as pd
 import gradio as gr
 
@@ -69,8 +68,12 @@ def load_excel_file(file_obj):
         return "❌ 엑셀 파일을 업로드해주세요.", gr.update(visible=False), gr.update(visible=False)
     
     try:
-        # 엑셀 파일 읽기
-        excel_bytes = io.BytesIO(file_obj)
+        # Gradio 5에서 file_obj는 파일 경로 문자열
+        if isinstance(file_obj, str):
+            with open(file_obj, 'rb') as f:
+                excel_bytes = io.BytesIO(f.read())
+        else:
+            excel_bytes = io.BytesIO(file_obj)
         
         # 전체 시트 스캔
         term_index = {}
@@ -236,7 +239,7 @@ def show_category_buttons():
 
 def filter_by_category(category, chat_history):
     """선택한 카테고리의 용어 목록 표시"""
-    if not category or not df_std is not None:
+    if not category or df_std is None:
         return chat_history, ""
     
     terms = sorted(df_std[df_std["분류"] == category]["용어"].unique().tolist())
@@ -343,7 +346,7 @@ CSS = """
 }
 
 /* 버튼 스타일 */
-.new-chat-btn button {
+button.new-chat-btn {
   background: #EF4444 !important;
   color: white !important;
   border-radius: 12px !important;
@@ -355,13 +358,13 @@ CSS = """
   transition: all 0.2s ease !important;
 }
 
-.new-chat-btn button:hover {
+button.new-chat-btn:hover {
   background: #DC2626 !important;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4) !important;
 }
 
-.nav-btn button {
+button.nav-btn {
   background: white !important;
   border: 1px solid #e5e7eb !important;
   border-radius: 10px !important;
@@ -373,13 +376,13 @@ CSS = """
   transition: all 0.2s ease !important;
 }
 
-.nav-btn button:hover {
+button.nav-btn:hover {
   border-color: #EF4444 !important;
   background: #FEF2F2 !important;
   transform: translateX(4px);
 }
 
-.fav-btn button {
+button.fav-btn {
   background: #FEF2F2 !important;
   color: #EF4444 !important;
   border: 1px solid #FECACA !important;
@@ -388,7 +391,7 @@ CSS = """
   height: 42px !important;
 }
 
-.star-btn button {
+button.star-btn {
   background: #FFFBEB !important;
   color: #F59E0B !important;
   border: 1px solid #FDE68A !important;
@@ -473,8 +476,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
         with gr.Column(scale=1):
             file_upload = gr.File(
                 label="📁 엑셀 파일 업로드",
-                file_types=[".xlsx", ".xls"],
-                type="binary"
+                file_types=[".xlsx", ".xls"]
             )
             upload_status = gr.Markdown("엑셀 파일을 업로드하면 용어 데이터베이스가 자동으로 구축됩니다.")
     
@@ -485,11 +487,11 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
     with gr.Row():
         # 좌측 사이드바
         with sidebar_ui:
-            with gr.Column(scale=3, elem_classes=["sidebar-panel"]):
+            with gr.Column(scale=3):
                 gr.Markdown("### COSWORD")
                 
                 # New Chat 버튼
-                new_chat_btn = gr.Button("+ New Chat", elem_classes=["new-chat-btn"])
+                new_chat_btn = gr.Button("+ New Chat", elem_classes="new-chat-btn")
                 
                 gr.Markdown("---")
                 gr.Markdown("**Your conversations**")
@@ -498,7 +500,8 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                 history_display = gr.Chatbot(
                     label=None,
                     height=180,
-                    show_label=False
+                    show_label=False,
+                    type="tuples"
                 )
                 
                 gr.Markdown("---")
@@ -508,29 +511,30 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                 
                 category_nav_btn = gr.Button(
                     "🔎 직무분야별 실무용어 학습하기",
-                    elem_classes=["nav-btn"]
+                    elem_classes="nav-btn"
                 )
                 
                 alphabet_nav_btn = gr.Button(
                     "🗂 알파벳·가나다순 실무용어 학습하기",
-                    elem_classes=["nav-btn"]
+                    elem_classes="nav-btn"
                 )
                 
                 gr.Markdown("---")
                 
                 fav_view_btn = gr.Button(
                     "⭐ 나만의 용어집",
-                    elem_classes=["fav-btn"]
+                    elem_classes="fav-btn"
                 )
         
         # 우측 메인 영역
         with main_ui:
-            with gr.Column(scale=7, elem_classes=["main-panel"]):
+            with gr.Column(scale=7):
                 # 챗봇 영역
                 chatbot = gr.Chatbot(
                     label="COSWORD에게 물어보기",
                     height=450,
-                    show_copy_button=True
+                    show_copy_button=True,
+                    type="tuples"
                 )
                 
                 # 입력창
@@ -539,7 +543,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                         placeholder="궁금한 용어를 입력하세요... (예: Cheer-up 미팅)",
                         show_label=False,
                         container=False,
-                        elem_classes=["chat-input"],
+                        elem_classes="chat-input",
                         scale=9
                     )
                     send_btn = gr.Button("💬", scale=1, variant="primary")
@@ -550,7 +554,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                     star_toggle_btn = gr.Button(
                         "⭐ 즐겨찾기 추가",
                         visible=False,
-                        elem_classes=["star-btn"]
+                        elem_classes="star-btn"
                     )
                 
                 gr.Markdown("---")
@@ -560,7 +564,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                     choices=[],
                     label="🔎 직무분야 선택",
                     visible=False,
-                    elem_classes=["category-select"]
+                    elem_classes="category-select"
                 )
                 
                 # 알파벳·가나다순 선택
@@ -568,7 +572,7 @@ with gr.Blocks(title="COSWORD - 실무용어 학습 챗봇", css=CSS, theme=them
                     choices=["1-9", "A-Z", "ㄱ-ㄴ", "ㄷ-ㄹ", "ㅁ-ㅂ", "ㅅ-ㅇ", "ㅈ-ㅊ", "ㅋ-ㅌ", "ㅍ-ㅎ"],
                     label="🗂 알파벳·가나다순 선택",
                     visible=False,
-                    elem_classes=["alphabet-select"]
+                    elem_classes="alphabet-select"
                 )
     
     # ===== 이벤트 바인딩 =====
