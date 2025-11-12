@@ -892,12 +892,13 @@ button[size="sm"]:hover {
   box-shadow: none !important;
 }
 
-/* 아바타 이미지 스타일 (코스워드 캐릭터 크게) */
+/* 아바타 이미지 스타일 (코스워드 캐릭터 크게, 원본 비율 유지) */
 .avatar-container img,
 .avatar img,
 [data-testid="avatar"] img {
-  width: 80px !important;
-  height: 80px !important;
+  width: auto !important;
+  height: 100px !important;
+  max-width: 120px !important;
   border-radius: 0 !important;
   object-fit: contain !important;
   background: transparent !important;
