@@ -711,7 +711,7 @@ button[variant="primary"] {
   border: 1px solid #e5e7eb !important;
 }
 
-/* 사용자 메시지 (회색 말풍선, 검정 글자) */
+/* 사용자 메시지 (연회색 말풍선, 검정 글자) */
 .user-row .message,
 .user .message,
 [data-testid="user-message"],
@@ -721,12 +721,13 @@ button[variant="primary"] {
   background: #E8ECF0 !important;
   color: #000000 !important;
   border-radius: 18px 18px 4px 18px !important;
-  padding: 10px 14px !important;
+  padding: 8px 12px !important;
   max-width: fit-content !important;
   width: auto !important;
   display: inline-block !important;
   border: none !important;
   box-shadow: none !important;
+  line-height: 1.4 !important;
 }
 
 .user-row .message *,
@@ -737,22 +738,23 @@ button[variant="primary"] {
   color: #000000 !important;
 }
 
-/* AI 메시지 (연한 회색 말풍선, 검정 글자) */
+/* AI 메시지 (분홍색 말풍선, 검정 글자) */
 .bot-row .message,
 .bot .message,
 [data-testid="bot-message"],
 .message.bot,
 .message.bot > p,
 .message.bot > div {
-  background: #F5F5F5 !important;
+  background: #FEE2E2 !important;
   color: #000000 !important;
   border-radius: 18px 18px 18px 4px !important;
-  padding: 10px 14px !important;
+  padding: 8px 12px !important;
   max-width: 80% !important;
   width: auto !important;
   display: inline-block !important;
   border: none !important;
   box-shadow: none !important;
+  line-height: 1.4 !important;
 }
 
 .bot-row .message *,
@@ -763,12 +765,12 @@ button[variant="primary"] {
   color: #000000 !important;
 }
 
-/* 아바타 이미지 스타일 (원형 배경 제거) */
+/* 아바타 이미지 스타일 (코스워드 캐릭터 크게) */
 .avatar-container img,
 .avatar img,
 [data-testid="avatar"] img {
-  width: 36px !important;
-  height: 36px !important;
+  width: 48px !important;
+  height: 48px !important;
   border-radius: 0 !important;
   object-fit: contain !important;
   background: transparent !important;
