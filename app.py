@@ -804,7 +804,7 @@ button[size="sm"]:hover {
 .message-row,
 .user-row,
 .bot-row {
-  margin-bottom: 16px !important;
+  margin-bottom: 4px !important;
 }
 
 /* 사용자 메시지 (말풍선 없음, 흰색 글자) */
