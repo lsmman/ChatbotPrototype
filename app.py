@@ -934,6 +934,16 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                     avatar_images=(None, "cosword_character.png")
                 )
                 
+                # 피드백 버튼들 (말풍선 바로 아래 표시)
+                with gr.Row(visible=True) as feedback_row:
+                    like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
+                    dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
+                    supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
+                    star_toggle_btn = gr.Button("⭐ 나의 용어 저장", size="sm", scale=1)
+                
+                # 피드백 상태 메시지
+                feedback_status = gr.Markdown("")
+                
                 # ⑤ 입력창 "COSWORD에게 물어보기"
                 with gr.Row():
                     user_input = gr.Textbox(
@@ -944,16 +954,6 @@ with gr.Blocks(title="COSWORD", css=CSS, theme=theme) as demo:
                         scale=10
                     )
                     send_btn = gr.Button("💬", scale=0, variant="primary")
-                
-                # 피드백 버튼들 (답변 아래 표시)
-                with gr.Row(visible=True) as feedback_row:
-                    like_btn = gr.Button("👍 좋아요", size="sm", scale=1)
-                    dislike_btn = gr.Button("👎 싫어요", size="sm", scale=1)
-                    supplement_btn = gr.Button("📝 용어 설명 보충하기", size="sm", scale=1)
-                    star_toggle_btn = gr.Button("⭐ 나의 용어 저장", size="sm", scale=1)
-                
-                # 피드백 상태 메시지
-                feedback_status = gr.Markdown("")
             
             # 직무분야별 버튼 그리드 (3x3)
             with gr.Column(visible=False) as category_grid:
