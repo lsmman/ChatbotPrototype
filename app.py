@@ -661,7 +661,13 @@ button.bookmark-btn-top:hover {
 
 /* 메인 영역 */
 .main-area {
-  background: transparent !important;
+  background: white !important;
+}
+
+/* 채팅 영역 배경 */
+.chat-area,
+[data-testid="column"] {
+  background: white !important;
 }
 
 /* 검색창 (상단) */
@@ -694,14 +700,14 @@ button.search-small-btn:hover {
   background: #DC2626 !important;
 }
 
-/* 입력창 (연한 분홍 배경) */
+/* 입력창 (하얀색 배경) */
 .chat-input input {
   border-radius: 30px !important;
-  border: none !important;
+  border: 1px solid #E5E7EB !important;
   padding: 14px 20px !important;
   font-size: 14px !important;
-  background: #FEE2E2 !important;
-  color: #6B7280 !important;
+  background: white !important;
+  color: #000000 !important;
 }
 
 .chat-input input::placeholder {
@@ -709,10 +715,10 @@ button.search-small-btn:hover {
 }
 
 .chat-input input:focus {
-  border: none !important;
+  border: 1px solid #EF4444 !important;
   outline: none !important;
-  box-shadow: none !important;
-  background: #FEE2E2 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+  background: white !important;
 }
 
 /* 전송 버튼 (빨간색 원형) */
