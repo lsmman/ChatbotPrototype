@@ -220,6 +220,37 @@ def load_excel_file(file_obj):
         return f"❌ 파일 로드 중 오류 발생: {str(e)}", gr.update(visible=False), gr.update(visible=False)
 
 # ===== 3) 검색 함수 =====
+def extract_term_from_question(query):
+    """
+    자연어 질문에서 핵심 용어 추출
+    예: "KPI가 뭐야?" → "KPI"
+        "코인이 무슨 뜻이야?" → "코인"
+    """
+    # 질문 패턴 정의
+    patterns = [
+        r'(.+?)(?:가|이)\s*뭐야',
+        r'(.+?)(?:가|이)\s*무슨\s*뜻',
+        r'(.+?)\s*설명해',
+        r'(.+?)\s*알려줘',
+        r'(.+?)\s*뭐야',
+        r'(.+?)\s*이야\?',
+        r'(.+?)\s*뜻',
+        r'(.+?)(?:에|에)\s*대해',
+        r'(.+?)(?:란|이란)\s*',
+    ]
+    
+    for pattern in patterns:
+        match = re.search(pattern, query, re.IGNORECASE)
+        if match:
+            # 추출된 용어 정리
+            term = match.group(1).strip()
+            # 불필요한 조사 제거
+            term = re.sub(r'\s*(이|가|을|를|은|는)$', '', term)
+            return term
+    
+    # 패턴 매칭 실패시 원본 쿼리 반환
+    return query
+
 def lookup_definition(query):
     """용어 검색 - 정확 일치 우선, 한영 변환, 유사 용어 제안"""
     if not term_index:
@@ -228,17 +259,28 @@ def lookup_definition(query):
     if not query or not query.strip():
         return "용어를 입력하세요."
     
-    q = query.strip()
+    # 자연어 질문에서 용어 추출
+    original_query = query.strip()
+    q = extract_term_from_question(original_query)
     q_key = normalize_search_key(q)
     
     # 1단계: 정확 일치
     if q_key in term_index:
         entries = term_index[q_key]
         entry = entries[0]
+        term_display = entry['term']
+        
+        # 자연스러운 답변 형식
+        # 질문 형식이면 "용어는~" 답변, 아니면 그냥 설명
+        is_question = original_query != q
+        if is_question:
+            answer = f"**{term_display}**는\n\n{entry['desc']}"
+        else:
+            answer = f"{entry['desc']}"
         
         # 해시태그 추가
         cat_tag = f"\n\n#{entry['cat']} 실무용어" if entry['cat'] else ""
-        return f"{entry['desc']}{cat_tag}"
+        return f"{answer}{cat_tag}"
     
     # 2단계: 한글→영어 변환 시도
     has_hangul = any('가' <= c <= '힣' for c in q)
@@ -251,8 +293,17 @@ def lookup_definition(query):
         if romanized_key in term_index:
             entries = term_index[romanized_key]
             entry = entries[0]
+            term_display = entry['term']
+            
+            # 자연스러운 답변 형식
+            is_question = original_query != q
+            if is_question:
+                answer = f"**{term_display}**는\n\n{entry['desc']}"
+            else:
+                answer = f"{entry['desc']}"
+            
             cat_tag = f"\n\n#{entry['cat']} 실무용어" if entry['cat'] else ""
-            return f"{entry['desc']}{cat_tag}"
+            return f"{answer}{cat_tag}"
     
     # 3단계: 근사치 후보 제안 (fuzzy search)
     all_keys = list(term_index.keys())
