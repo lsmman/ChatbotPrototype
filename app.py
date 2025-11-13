@@ -1670,6 +1670,7 @@ const observer = new MutationObserver((mutations) => {
 // 페이지 로드 시 초기화
 document.addEventListener('DOMContentLoaded', () => {
     updateAllStars();
+    setupFavoritesAutoLoad();  // 즐겨찾기 자동 로드 설정
     
     // DOM 변경 감지 시작
     observer.observe(document.body, {
