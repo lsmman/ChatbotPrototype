@@ -1618,17 +1618,51 @@ function updateFavoritesDisplay() {
     }
 }
 
+// 즐겨찾기 그리드가 보이는지 확인하는 함수
+function isFavoritesGridVisible() {
+    const favoritesGrid = document.querySelector('#favorites_grid');
+    if (!favoritesGrid) return false;
+    
+    // Gradio visible 속성 확인 (여러 방법 시도)
+    const style = window.getComputedStyle(favoritesGrid);
+    const isVisible = style.display !== 'none' && 
+                     style.visibility !== 'hidden' && 
+                     style.opacity !== '0' &&
+                     favoritesGrid.offsetParent !== null;
+    return isVisible;
+}
+
+// 즐겨찾기 버튼 클릭 감지 및 자동 로드
+function setupFavoritesAutoLoad() {
+    // 즐겨찾기 버튼 찾기
+    const favBtn = document.querySelector('.bookmark-btn-top button') || 
+                   document.querySelector('.bookmark-btn-top');
+    
+    if (favBtn) {
+        favBtn.addEventListener('click', () => {
+            // 버튼 클릭 후 잠시 대기 (Gradio UI 업데이트 대기)
+            setTimeout(() => {
+                if (isFavoritesGridVisible()) {
+                    updateFavoritesDisplay();
+                }
+            }, 300);
+        });
+    }
+}
+
 // DOM 변경 감지하여 별 상태 업데이트 및 즐겨찾기 페이지 감지
 const observer = new MutationObserver((mutations) => {
     updateAllStars();
     
     // 즐겨찾기 그리드가 표시되면 자동으로 로드
-    const favoritesGrid = document.querySelector('#favorites_grid');
-    if (favoritesGrid && favoritesGrid.style.display !== 'none') {
-        // 이미 로딩된 상태가 아니라면 로드
+    if (isFavoritesGridVisible()) {
         const displayElement = document.querySelector('#favorites_list_display');
-        if (displayElement && displayElement.innerHTML.includes('로딩 중')) {
-            updateFavoritesDisplay();
+        if (displayElement) {
+            const html = displayElement.innerHTML || '';
+            // 로딩 중이거나 비어있으면 로드
+            if (html.includes('로딩') || html.trim() === '') {
+                updateFavoritesDisplay();
+            }
         }
     }
 });
@@ -1661,6 +1695,9 @@ setTimeout(() => {
             toggleTheme();
         });
     }
+    
+    // 즐겨찾기 자동 로드 설정
+    setupFavoritesAutoLoad();
     
     observer.observe(document.body, {
         childList: true,
